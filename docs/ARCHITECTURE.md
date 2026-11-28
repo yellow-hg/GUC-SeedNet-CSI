@@ -1,6 +1,11 @@
 # 系统架构
 
-> 本文是架构的公开版摘要；实现细节以代码为准。数据流图见仓库根 `README.md`。
+> 本文是架构的公开版摘要；实现细节以代码为准。
+
+<div align="center">
+  <img src="../.github/assets/architecture.svg" alt="五层架构" width="100%" />
+</div>
+
 
 ## 1. 分层
 

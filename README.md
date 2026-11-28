@@ -102,38 +102,9 @@
 
 ## 系统架构
 
-```mermaid
-flowchart LR
-  subgraph A["① 采集层"]
-    TX["TX 板 STA<br/>200 Hz 单播 64B"] --> RX["RX 板 SoftAP<br/>CSI 回调"]
-    RX --> SER["串口 921600<br/>CSI rssi len hex"]
-  end
-
-  subgraph B["② 预处理层"]
-    SER --> CAP["采集台<br/>分段 质量 人工标签"]
-    CAP --> IO["csi_io<br/>I/Q 转幅度"]
-    IO --> DEC["2 倍块平均<br/>200 Hz 到 100 Hz"]
-    DEC --> WIN["200 帧窗 2 秒<br/>逐时刻功率归一化"]
-  end
-
-  subgraph C["③ 模型层"]
-    WIN --> SEED["SeedNet / CSICNN<br/>9 类 + presence + 嵌入"]
-    SEED --> CAL["温度校准 拒识阈值<br/>质心漂移 现场线性头"]
-  end
-
-  subgraph D["④ 服务层"]
-    CAL --> API["seed_api REST 8321"]
-    CAL --> MCP["seed_mcp MCP 工具"]
-    API --> APP["PWA / Flutter / 小程序"]
-    API --> CHAIN["见证链与向量库"]
-    MCP --> AGENT["AI 宿主 / Agent"]
-  end
-
-  subgraph E["⑤ 部署层"]
-    API --> PI["树莓派 5 systemd<br/>api serial app watchdog"]
-    PI --> ALERT["MQTT / 通知 / 看板"]
-  end
-```
+<div align="center">
+  <img src=".github/assets/architecture.svg" alt="五层架构：采集 → 预处理 → 模型 → 服务 → 部署" width="100%" />
+</div>
 
 分层职责、一次判定的时序与数据流见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
