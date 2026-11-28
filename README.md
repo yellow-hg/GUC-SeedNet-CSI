@@ -58,7 +58,7 @@
 | 1 | 可复现的**双板采集 → 训练 → 评测 → 部署**管线 | `csi_firmware/`、`tools/`、`deploy/` |
 | 2 | 按**录制段分组**的互斥评估协议（同一段录音的窗口不跨折） | `csi_firmware/tools/clean_protocol.py` |
 | 3 | 一组**低于多数类基线**的跨域负结果 + 物理解释 | 本文 [核心结果](#核心结果)、`docs/RESULTS.md` |
-| 4 | 一条能跑通的全量自检门禁（10 项） | `python tools/run_all_checks.py` |
+| 4 | 一条能跑通的全量自检门禁（8 项） | `python tools/run_all_checks.py` |
 
 **三个可验证的卖点**
 
@@ -150,7 +150,7 @@ python watchman_seed/selftest.py
 
 ```bash
 python -m pytest tests/ -q                       # 74 passed
-python tools/run_all_checks.py --allow-dirty     # 10 项门禁（数据/GPU 项需先备数据）
+python tools/run_all_checks.py --allow-dirty     # 8 项门禁（数据/GPU 项需先备数据）
 ```
 
 ### 4 · 起服务（REST + PWA）
@@ -226,7 +226,7 @@ python watchman_seed/pi_infer.py --source serial --port COM12 --baud 921600
 | 模型 | 规模 | 输入 | 输出 | 用途 |
 |---|---|---|---|---|
 | **SeedNet** | ≈259k 参数 | `[1,1,64,200]` | 9 类动作 + presence + 128 维嵌入 + 域/重建头 | 主模型，ONNX 边缘推理 |
-| **CSICNN**（论文口径） | 198,926 参数 | `[64,200]` | 8 类 | 论文中互斥协议的主分类器 |
+| **CSICNN**（文献口径） | 198,926 参数 | `[64,200]` | 8 类 | 互斥协议下的主分类器 |
 | **Ensemble3** | A/B/C 三模型 | 同上 | votes + probs9 + abstain | 产品栈，域门控 |
 | **fused9** | 单模型蒸馏 | 同上 | 9 类 | 离线对照（未切换为默认） |
 | **OmniCSI** | 共享编码器 + 本体头 | 4 通道 | 10 类本体 + 数据集 active set | 异构标签空间研究线 |
@@ -316,7 +316,7 @@ Pi 部署细节与"Pi 能做什么、做不到什么"见 [`deploy/raspi/README-p
 ## 许可
 
 - **代码**：[MIT](LICENSE)
-- **文档、论文与图表**：[CC BY 4.0](LICENSE-DATA.md)
+- **文档与图表**：[CC BY 4.0](LICENSE-DATA.md)
 - **数据**：自采人体数据**尚未发布**（[数据特别声明](LICENSE-DATA.md#2-自采数据尚未发布)）；第三方数据集遵循各自许可
 
 ## 贡献

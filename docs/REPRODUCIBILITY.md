@@ -95,7 +95,7 @@ make check
 #   + python -m pytest tests/ -q
 ```
 
-10 项门禁（见 `CONTRIBUTING.md` §2）。CI：`.github/workflows/ci.yml` 在
+8 项门禁（见 `CONTRIBUTING.md` §2）。CI：`.github/workflows/ci.yml` 在
 Windows / ubuntu 上跑门禁；ubuntu 轻量作业用 `--skip onnx_parity` 跳过需要 GPU/torch 的对拍。
 
 ## 7. 已知不可复现/待补项

@@ -20,7 +20,7 @@ pip install -r requirements-dev.txt     # pytest / httpx（测试用）
 ```bash
 make check
 # 等价于：
-python tools/run_all_checks.py      # 10 项自检，全绿 exit 0
+python tools/run_all_checks.py      # 8 项自检，全绿 exit 0
 python -m pytest tests/ -q          # REST 隐私契约测试
 ```
 
