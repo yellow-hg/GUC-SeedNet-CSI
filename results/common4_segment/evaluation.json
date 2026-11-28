@@ -1,0 +1,218 @@
+[
+  {
+    "dataset": "sw",
+    "kind": "none",
+    "level": 0,
+    "mode": "baseline",
+    "n": 45,
+    "correct": 38,
+    "macro_f1": 0.825326797385621
+  },
+  {
+    "dataset": "sw",
+    "kind": "none",
+    "level": 0,
+    "mode": "adaptive",
+    "n": 45,
+    "correct": 36,
+    "macro_f1": 0.7942857142857144
+  },
+  {
+    "dataset": "sw",
+    "kind": "gain",
+    "level": 3,
+    "mode": "baseline",
+    "n": 45,
+    "correct": 38,
+    "macro_f1": 0.825326797385621
+  },
+  {
+    "dataset": "sw",
+    "kind": "gain",
+    "level": 3,
+    "mode": "adaptive",
+    "n": 45,
+    "correct": 38,
+    "macro_f1": 0.8282296650717703
+  },
+  {
+    "dataset": "sw",
+    "kind": "noise",
+    "level": 1,
+    "mode": "baseline",
+    "n": 45,
+    "correct": 26,
+    "macro_f1": 0.4211482191504389
+  },
+  {
+    "dataset": "sw",
+    "kind": "noise",
+    "level": 1,
+    "mode": "adaptive",
+    "n": 45,
+    "correct": 36,
+    "macro_f1": 0.7889992360580597
+  },
+  {
+    "dataset": "sw",
+    "kind": "noise",
+    "level": 5,
+    "mode": "baseline",
+    "n": 45,
+    "correct": 18,
+    "macro_f1": 0.14285714285714285
+  },
+  {
+    "dataset": "sw",
+    "kind": "noise",
+    "level": 5,
+    "mode": "adaptive",
+    "n": 45,
+    "correct": 18,
+    "macro_f1": 0.14285714285714285
+  },
+  {
+    "dataset": "espfi",
+    "kind": "none",
+    "level": 0,
+    "mode": "baseline",
+    "n": 192,
+    "correct": 160,
+    "macro_f1": 0.8325580216884565
+  },
+  {
+    "dataset": "espfi",
+    "kind": "none",
+    "level": 0,
+    "mode": "adaptive",
+    "n": 192,
+    "correct": 151,
+    "macro_f1": 0.7869428826458384
+  },
+  {
+    "dataset": "espfi",
+    "kind": "gain",
+    "level": 3,
+    "mode": "baseline",
+    "n": 192,
+    "correct": 159,
+    "macro_f1": 0.8280667249417248
+  },
+  {
+    "dataset": "espfi",
+    "kind": "gain",
+    "level": 3,
+    "mode": "adaptive",
+    "n": 192,
+    "correct": 156,
+    "macro_f1": 0.8135108990922945
+  },
+  {
+    "dataset": "espfi",
+    "kind": "noise",
+    "level": 1,
+    "mode": "baseline",
+    "n": 192,
+    "correct": 78,
+    "macro_f1": 0.3627090156940903
+  },
+  {
+    "dataset": "espfi",
+    "kind": "noise",
+    "level": 1,
+    "mode": "adaptive",
+    "n": 192,
+    "correct": 98,
+    "macro_f1": 0.4636514749983892
+  },
+  {
+    "dataset": "espfi",
+    "kind": "noise",
+    "level": 5,
+    "mode": "baseline",
+    "n": 192,
+    "correct": 59,
+    "macro_f1": 0.21426141389399198
+  },
+  {
+    "dataset": "espfi",
+    "kind": "noise",
+    "level": 5,
+    "mode": "adaptive",
+    "n": 192,
+    "correct": 68,
+    "macro_f1": 0.2746101364522417
+  },
+  {
+    "dataset": "losnlos",
+    "kind": "none",
+    "level": 0,
+    "mode": "baseline",
+    "n": 19,
+    "correct": 15,
+    "macro_f1": 0.7589743589743589
+  },
+  {
+    "dataset": "losnlos",
+    "kind": "none",
+    "level": 0,
+    "mode": "adaptive",
+    "n": 19,
+    "correct": 15,
+    "macro_f1": 0.7589743589743589
+  },
+  {
+    "dataset": "losnlos",
+    "kind": "gain",
+    "level": 3,
+    "mode": "baseline",
+    "n": 19,
+    "correct": 16,
+    "macro_f1": 0.8666666666666667
+  },
+  {
+    "dataset": "losnlos",
+    "kind": "gain",
+    "level": 3,
+    "mode": "adaptive",
+    "n": 19,
+    "correct": 16,
+    "macro_f1": 0.8666666666666667
+  },
+  {
+    "dataset": "losnlos",
+    "kind": "noise",
+    "level": 1,
+    "mode": "baseline",
+    "n": 19,
+    "correct": 11,
+    "macro_f1": 0.5061188811188811
+  },
+  {
+    "dataset": "losnlos",
+    "kind": "noise",
+    "level": 1,
+    "mode": "adaptive",
+    "n": 19,
+    "correct": 12,
+    "macro_f1": 0.5288461538461539
+  },
+  {
+    "dataset": "losnlos",
+    "kind": "noise",
+    "level": 5,
+    "mode": "baseline",
+    "n": 19,
+    "correct": 4,
+    "macro_f1": 0.22857142857142854
+  },
+  {
+    "dataset": "losnlos",
+    "kind": "noise",
+    "level": 5,
+    "mode": "adaptive",
+    "n": 19,
+    "correct": 6,
+    "macro_f1": 0.26666666666666666
+  }
+]

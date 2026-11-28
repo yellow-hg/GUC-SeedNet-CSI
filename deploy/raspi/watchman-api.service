@@ -1,0 +1,22 @@
+[Unit]
+Description=Watchman CSI API (FastAPI, CPU only)
+Documentation=file://@APP_DIR@/README-pi.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=watchman
+Group=watchman
+WorkingDirectory=@APP_DIR@/watchman_seed
+EnvironmentFile=@APP_DIR@/watchman.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=@APP_DIR@/venv/bin/uvicorn seed_api:app --host 0.0.0.0 --port 8321 --workers 1
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

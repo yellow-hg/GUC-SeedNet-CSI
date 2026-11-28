@@ -1,0 +1,49 @@
+# 守望 · 树莓派部署（HTTPS / 反向代理）
+#
+# 用法：
+#   sudo apt install caddy
+#   sudo cp Caddyfile /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+#
+# 三种形态：
+#   方案 A（调试）：不用 Caddy，小程序/浏览器直连 http://192.168.4.1:8321
+#   方案 B（局域网 HTTPS，自签）：用下面第一个站点块
+#   方案 C（正式）：用第二个站点块，域名需已备案、证书受信任
+
+# ---------- 方案 B：树莓派局域网 + 自签证书（仅开发/演示） ----------
+{
+	local_certs
+}
+
+192.168.4.1:8443 {
+	tls internal
+
+	# PWA 静态页（把 app/ 放到 /home/pi/watchman/app）
+	root * /home/pi/watchman/app
+	file_server
+
+	# 同源反代 API；PWA 设置里把服务器地址填 https://192.168.4.1:8443
+	reverse_proxy /api/*   127.0.0.1:8321
+	reverse_proxy /chain/* 127.0.0.1:8321
+	reverse_proxy /alert/* 127.0.0.1:8321
+	reverse_proxy /health  127.0.0.1:8321
+}
+
+# ---------- 方案 C：正式（已备案域名 + 受信任证书） ----------
+# app.example.com {
+# 	tls you@example.com
+#
+# 	root * /home/pi/watchman/app
+# 	file_server
+#
+# 	reverse_proxy /api/*   127.0.0.1:8321
+# 	reverse_proxy /chain/* 127.0.0.1:8321
+# 	reverse_proxy /alert/* 127.0.0.1:8321
+# 	reverse_proxy /health  127.0.0.1:8321
+# }
+#
+# 注意：
+# 1) 微信小程序正式版的 request 合法域名必须是 HTTPS、已备案域名、不能是 IP、
+#    不能带端口（只能用 443）。所以正式环境请用上面的 443 站点。
+# 2) 自签证书在微信开发者工具勾选“不校验合法域名/证书”时可调试；
+#    正式版必须换成受信任 CA（Let's Encrypt / 云厂商免费证书）。

@@ -1,0 +1,123 @@
+{
+  "dataset": "sw",
+  "split": "test",
+  "tta": "proto",
+  "common4": true,
+  "corrupt": "none",
+  "level": 0,
+  "metrics": {
+    "n_seg": 45,
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "ece": 0.12003532118267479,
+    "fall_f1": 0.9230769230769231,
+    "per_class_recall": {
+      "walk": 0.7777777777777778,
+      "turn": 0.7777777777777778,
+      "squat": 0.6666666666666666,
+      "fall": 1.0
+    },
+    "confusion": [
+      [
+        7,
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        7,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        6,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        18
+      ]
+    ],
+    "allowed": [
+      "walk",
+      "turn",
+      "squat",
+      "fall"
+    ]
+  },
+  "tta_drift_mean": 0.36011531949043274,
+  "tta_gated_frac": 0.0,
+  "threshold": {
+    "fixed": {
+      "0.1": {
+        "tau": 0.1,
+        "coverage": 0.8666666666666667,
+        "selective_acc": 0.9230769230769231,
+        "selective_risk": 0.07692307692307693
+      },
+      "0.2": {
+        "tau": 0.2,
+        "coverage": 0.9555555555555556,
+        "selective_acc": 0.8837209302325582,
+        "selective_risk": 0.11627906976744186
+      },
+      "0.3": {
+        "tau": 0.3,
+        "coverage": 0.9777777777777777,
+        "selective_acc": 0.8636363636363636,
+        "selective_risk": 0.13636363636363635
+      },
+      "0.4": {
+        "tau": 0.4,
+        "coverage": 1.0,
+        "selective_acc": 0.8444444444444444,
+        "selective_risk": 0.15555555555555556
+      },
+      "0.5": {
+        "tau": 0.5,
+        "coverage": 1.0,
+        "selective_acc": 0.8444444444444444,
+        "selective_risk": 0.15555555555555556
+      },
+      "0.6": {
+        "tau": 0.6,
+        "coverage": 1.0,
+        "selective_acc": 0.8444444444444444,
+        "selective_risk": 0.15555555555555556
+      },
+      "0.7": {
+        "tau": 0.7,
+        "coverage": 1.0,
+        "selective_acc": 0.8444444444444444,
+        "selective_risk": 0.15555555555555556
+      },
+      "0.8": {
+        "tau": 0.8,
+        "coverage": 1.0,
+        "selective_acc": 0.8444444444444444,
+        "selective_risk": 0.15555555555555556
+      },
+      "0.9": {
+        "tau": 0.9,
+        "coverage": 1.0,
+        "selective_acc": 0.8444444444444444,
+        "selective_risk": 0.15555555555555556
+      }
+    },
+    "conformal_sup": {
+      "coverage": 0.9135135135135137,
+      "selective_acc": 0.9061716813649923,
+      "reps": 20
+    },
+    "conformal_unsup": {
+      "coverage": 0.7608695652173914,
+      "selective_acc": 0.9565382819794583,
+      "reps": 20
+    }
+  }
+}

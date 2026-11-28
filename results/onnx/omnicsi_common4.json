@@ -1,0 +1,10 @@
+{
+  "onnx": "results\\onnx\\omnicsi_common4.onnx",
+  "size_bytes": 313309,
+  "size_kb": 306.0,
+  "logit_max_abs_err": 1.6689300537109375e-06,
+  "embed_max_abs_err": 9.685754776000977e-08,
+  "cpu_latency_ms_median": 14.37574999727076,
+  "cpu_latency_ms_p95": 18.66047499643173,
+  "cpu_windows_per_s": 69.56158810426241
+}

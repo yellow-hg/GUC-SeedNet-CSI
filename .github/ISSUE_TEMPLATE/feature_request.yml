@@ -1,0 +1,44 @@
+name: 功能建议 / 研究想法
+description: 新功能、复现实验、评测协议改进
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本仓库更看重**可复现性与诚实的负结果**，而不是单点准确率提升。
+        提出改进时请说明它如何影响评测口径。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options:
+        - 工程改进（脚本、部署、CI）
+        - 评测协议改进
+        - 新实验 / 复现公开数据集
+        - 模型 / 特征方法
+        - 文档
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 尽量给出可执行的命令、指标与对照设置
+    validations:
+      required: true
+  - type: textarea
+    id: metric
+    attributes:
+      label: 如何验证有效
+      description: 指标、基线、切分方式；是否会引入新的泄漏风险
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: 口径约定
+      options:
+        - label: 我理解新数字必须先登记到 `指标口径登记表-SSOT.md` 才能对外引用
+        - label: 我理解不得用训练集精度、最优种子或异协议公开成绩作对比

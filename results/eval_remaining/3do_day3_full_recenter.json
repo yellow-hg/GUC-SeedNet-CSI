@@ -1,0 +1,55 @@
+{
+  "dataset": "3do",
+  "split": "test",
+  "tta": "recenter",
+  "common4": false,
+  "corrupt": "none",
+  "level": 0,
+  "metrics": {
+    "n_seg": 15,
+    "acc": 1.0,
+    "macro_f1": 1.0,
+    "ece": 0.07920802036921183,
+    "fall_f1": null,
+    "per_class_recall": {
+      "empty": 1.0,
+      "walk": 1.0,
+      "sit": 1.0,
+      "lie": 1.0
+    },
+    "confusion": [
+      [
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        5,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "allowed": [
+      "empty",
+      "walk",
+      "sit",
+      "lie"
+    ]
+  },
+  "tta_drift_mean": 0.20672790706157684,
+  "tta_gated_frac": 0.0
+}

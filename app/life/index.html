@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>守望 · 今天</title>
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#0b1220;--bg2:#0e1730;--card:#111c33;--card2:#16233d;--line:#223354;
+  --text:#e8eefc;--muted:#93a4c3;--accent:#38bdf8;
+  --ok:#22c55e;--warn:#f59e0b;--danger:#ef4444;--off:#64748b;
+  --radius:18px;
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#f4f7fb;--bg2:#eaf0f8;--card:#fff;--card2:#eef3f9;--line:#dbe4f0;
+        --text:#0f172a;--muted:#5b6b85;--accent:#0284c7}
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);font-size:17px;line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100dvh;
+  padding:0 16px calc(28px + env(safe-area-inset-bottom));
+}
+.app{max-width:640px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:10px;padding:20px 0 6px}
+.who{font-size:22px;font-weight:800}
+.day{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+.pill{font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.pill.home{background:rgba(34,197,94,.16);color:#86efac}
+.pill.away{background:rgba(100,116,139,.22);color:#cbd5e1}
+.pill.unknown{background:rgba(245,158,11,.16);color:#fcd34d}
+@media (prefers-color-scheme:light){.pill.home{color:#15803d}.pill.unknown{color:#92400e}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px}
+h2{font-size:15px;font-weight:800;letter-spacing:.03em;color:var(--muted);margin:0 0 10px}
+
+/* 判定卡 */
+.judge{border-left:6px solid var(--off);padding-left:16px}
+.judge.l0{border-left-color:var(--ok)}
+.judge.l1{border-left-color:var(--accent)}
+.judge.l2{border-left-color:var(--warn)}
+.judge.l3{border-left-color:var(--danger)}
+.judge .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.judge .level{font-size:26px;font-weight:900;letter-spacing:.02em}
+.judge .hint{color:var(--muted);font-size:15px}
+.judge.exempt .level{color:var(--muted)}
+
+.findings{margin:12px 0 0;padding:0;list-style:none}
+.findings li{padding:11px 0;border-top:1px solid var(--line)}
+.findings li:first-child{border-top:0;padding-top:0}
+.findings .f-label{font-weight:800;margin-right:8px}
+.findings .f-detail{color:var(--muted);font-size:15px;display:block;margin-top:3px}
+
+/* 四宫格 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cell{background:var(--card2);border-radius:14px;padding:12px 14px}
+.cell .k{font-size:13.5px;color:var(--muted);font-weight:700}
+.cell .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+
+/* 时间带 */
+.band-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.band{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;font-size:19px;
+      letter-spacing:2px;color:var(--text)}
+.ticks{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;font-size:12.5px;
+       color:var(--muted);letter-spacing:2px}
+.legend{font-size:13.5px;color:var(--muted);margin-top:8px}
+.legend b{color:var(--text);font-weight:800}
+
+/* 房间条 */
+.room-row{display:flex;align-items:center;gap:10px;margin:9px 0}
+.room-row .name{width:72px;flex:none;font-weight:700;font-size:15px}
+.room-row .track{flex:1;height:12px;background:var(--card2);border-radius:999px;overflow:hidden}
+.room-row .fill{height:100%;background:var(--accent);border-radius:999px}
+.room-row .val{width:96px;flex:none;text-align:right;font-size:14px;color:var(--muted);
+               font-variant-numeric:tabular-nums}
+
+/* 学习进度 */
+.progress{display:flex;align-items:center;gap:12px}
+.progress .track{flex:1;height:10px;background:var(--card2);border-radius:999px;overflow:hidden}
+.progress .fill{height:100%;background:var(--ok);border-radius:999px}
+.progress .txt{font-size:14.5px;color:var(--muted);font-weight:700}
+
+/* 确认按钮 */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--text);
+     border-radius:14px;padding:13px 10px;font-size:16px;font-weight:800;cursor:pointer}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.5;cursor:default}
+
+.note{font-size:13.5px;color:var(--muted);line-height:1.6;margin-top:10px}
+.warnbox{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);
+         border-radius:14px;padding:12px 14px;font-size:14.5px;color:#fcd34d;line-height:1.55}
+@media (prefers-color-scheme:light){.warnbox{color:#92400e}}
+.foot{margin:22px 0 4px;font-size:13px;color:var(--muted);line-height:1.7;text-align:center}
+.skel{height:96px;border-radius:var(--radius);background:var(--card2);margin-top:14px;opacity:.5}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <span class="who" id="who">—</span>
+    <span class="day" id="day"></span>
+    <span class="spacer"></span>
+    <span class="pill" id="presence">读取中</span>
+  </header>
+
+  <div id="root">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var CACHE_KEY = "watchman.life.state";
+  var EXEMPT_KEY = "watchman.life.exempt";
+  var REASONS = ["出门", "住院", "来客", "设备维修"];
+  var LEVEL_CLASS = ["l0", "l1", "l2", "l3"];
+  var SERVER_OK = false;   // 主机在线时，一键确认会交给主机保存
+  var CURRENT = null;
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function readExempt(){
+    try { return JSON.parse(localStorage.getItem(EXEMPT_KEY) || "null"); }
+    catch(e){ return null; }
+  }
+
+  function saveExempt(day, reason){
+    try { localStorage.setItem(EXEMPT_KEY, JSON.stringify({day: day, reason: reason})); }
+    catch(e){}
+  }
+
+  // 交给家里的主机保存；失败返回 false，由调用方退回本机暂存
+  function postExempt(day, reason, tenant){
+    if (!window.fetch) return Promise.resolve(false);
+    return fetch("./api/life/exempt", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({day: day, reason: reason, tenant: tenant || ""})
+    }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+
+  function probeServer(){
+    if (!window.fetch) return;
+    fetch("./api/life/health", {cache: "no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if (j && j.ok) {
+          SERVER_OK = true;
+          if (CURRENT) render(CURRENT);
+        }
+      })
+      .catch(function(){});
+  }
+
+  function renderBand(band){
+    if (!band) return "";
+    var ticks = "";
+    for (var h = 0; h < 24; h++) {
+      ticks += (h % 3 === 0) ? String(h).padStart(2, " ") : "  ";
+    }
+    return '<div class="card"><h2>全天所在房间</h2>' +
+      '<div class="band-wrap"><div class="ticks">' + ticks + '</div>' +
+      '<div class="band">' + esc(band) + '</div></div>' +
+      '<div class="legend" id="legend"></div></div>';
+  }
+
+  function render(p){
+    var j = p.judge || {};
+    var r = p.routine || {};
+    var d = p.data || {};
+    var exempt = readExempt();
+    var shownExempt = (j.exempt_reason || (exempt && exempt.day === p.day ? exempt.reason : ""));
+
+    document.getElementById("who").textContent = p.person || "家人";
+    document.getElementById("day").textContent = p.day || "";
+    var pres = document.getElementById("presence");
+    var ps = (p.presence && p.presence.state) || "unknown";
+    pres.className = "pill " + ps;
+    pres.textContent = (p.presence && p.presence.label) || "状态不明";
+
+    var out = [];
+
+    // 判定卡
+    if (shownExempt){
+      out.push('<div class="card judge exempt">' +
+        '<div class="head"><span class="level">已确认</span>' +
+        '<span class="hint">本日不判异常，也不会计入习惯基线</span></div>' +
+        '<ul class="findings"><li><span class="f-label">' + esc(shownExempt) + '</span>' +
+        '<span class="f-detail">家属已说明当天情况。日报照常生成，但不会用这一天去学习作息。</span></li></ul>' +
+        '</div>');
+    } else {
+      var lv = Math.max(0, Math.min(3, Number(j.level) || 0));
+      var cls = LEVEL_CLASS[lv] + (j.emergency ? " l3" : "");
+      out.push('<div class="card judge ' + cls + '">' +
+        '<div class="head"><span class="level">' + esc(j.label || "—") + '</span>' +
+        '<span class="hint">' + esc(j.hint || "") + '</span></div>');
+      var fs = (j.findings || []);
+      if (fs.length){
+        out.push('<ul class="findings">');
+        fs.forEach(function(f){
+          out.push('<li><span class="f-label">' + esc(f.label) + '</span>' +
+                   '<span class="f-detail">' + esc(f.detail) + '</span></li>');
+        });
+        out.push('</ul>');
+      } else {
+        out.push('<div class="note">没有发现需要提示的情况。</div>');
+      }
+      out.push('</div>');
+    }
+
+    // 数据质量提醒
+    if (!d.reliable){
+      out.push('<div class="card"><div class="warnbox"><b>数据不完整</b><br>' +
+        (d.problems && d.problems.length ? d.problems.map(esc).join("<br>") : "覆盖率不足") +
+        '<br>这一天不对行为下结论。请检查房间里的设备是否通电、是否连上网络。</div></div>');
+    }
+
+    // 四宫格
+    out.push('<div class="card"><h2>今日作息</h2><div class="grid">' +
+      '<div class="cell"><div class="k">起床</div><div class="v">' + esc(r.out_of_bed || "—") + '</div></div>' +
+      '<div class="cell"><div class="k">就寝</div><div class="v">' + esc(r.to_bed || "—") + '</div></div>' +
+      '<div class="cell"><div class="k">在家时长</div><div class="v">' + esc(r.active_text || "—") + '</div></div>' +
+      '<div class="cell"><div class="k">夜里起夜</div><div class="v">' + (r.has_bedroom ? (r.wakeups + " 次") : "无法判断") + '</div></div>' +
+      '</div></div>');
+
+    // 时间带
+    out.push(renderBand(p.band));
+
+    // 房间停留
+    var rooms = p.rooms || [];
+    if (rooms.length){
+      var max = rooms.reduce(function(a, x){ return Math.max(a, x.minutes || 0); }, 0) || 1;
+      out.push('<div class="card"><h2>房间停留</h2>');
+      rooms.forEach(function(x){
+        var pct = Math.round((x.minutes || 0) / max * 100);
+        out.push('<div class="room-row"><span class="name">' + esc(x.name) + '</span>' +
+          '<span class="track"><span class="fill" style="width:' + pct + '%"></span></span>' +
+          '<span class="val">' + esc(x.text || "") + '</span></div>');
+      });
+      out.push('</div>');
+    }
+
+    // 学习进度
+    var lp = p.learning || {};
+    if (lp.progress){
+      var pct2 = Math.round(Math.min(1, (lp.n_days || 0) / (lp.min_days || 14)) * 100);
+      out.push('<div class="card"><h2>AI 学习进度</h2><div class="progress">' +
+        '<span class="track"><span class="fill" style="width:' + pct2 + '%"></span></span>' +
+        '<span class="txt">' + esc(lp.progress) + '</span></div>' +
+        '<div class="note">' + (lp.ready
+          ? "已经学够天数，可以判断作息是否异常。"
+          : "还在学习这户人家的作息。学习期间只出报告，不报警。") + '</div></div>');
+    }
+
+    // 一键确认
+    out.push('<div class="card"><h2>今天的情况，帮我们说一句</h2>' +
+      '<div class="actions">');
+    REASONS.forEach(function(reason){
+      out.push('<button class="btn" data-reason="' + esc(reason) + '">' + esc(reason) + '</button>');
+    });
+    out.push('</div><div class="note">确认过的日子不会判异常，也不会被拿来学习作息。' +
+      (SERVER_OK
+        ? '记录会交给家里的主机保存。'
+        : '主机没有响应，记录只暂存在这台手机上。') + '</div></div>');
+
+    // 能力边界
+    out.push('<div class="card"><h2>能力边界</h2><div class="note">' +
+      esc(p.capability_note || "") + '</div></div>');
+
+    document.getElementById("root").innerHTML = out.join("");
+
+    // 时间带图例
+    var lg = document.getElementById("legend");
+    if (lg){
+      var map = {};
+      rooms.forEach(function(x){ map[x.glyph] = x.name; });
+      var parts = Object.keys(map).map(function(g){
+        return "<b>" + esc(g) + "</b> " + esc(map[g]);
+      });
+      parts.push("<b>·</b> 无人");
+      parts.push("空格 = 传感器无数据");
+      lg.innerHTML = parts.join(" · ");
+    }
+
+    // 确认按钮
+    Array.prototype.forEach.call(document.querySelectorAll(".btn[data-reason]"), function(btn){
+      if (shownExempt) { btn.disabled = true; return; }
+      btn.addEventListener("click", function(){
+        var reason = btn.getAttribute("data-reason");
+        btn.disabled = true;
+        postExempt(p.day, reason, p.tenant).then(function(ok){
+          SERVER_OK = ok || SERVER_OK;
+          saveExempt(p.day, reason);   // 服务端成不成，本机都留一份
+          render(p);
+        });
+      });
+    });
+
+    document.getElementById("foot").textContent =
+      "数据来源：" + (p.source === "synthetic" ? "合成演示数据（不是真实居家记录）" : "设备实时采集") +
+      " · 更新于 " + (p.generated || "").replace("T", " ") +
+      " · 本页在本机渲染，不上传数据";
+  }
+
+  function fail(msg){
+    document.getElementById("root").innerHTML =
+      '<div class="card"><div class="warnbox"><b>读不到数据</b><br>' + esc(msg) +
+      '<br>请先运行：<code>python -m watchman_life export</code> 生成 state.json。</div></div>';
+  }
+
+  fetch("./state.json", {cache: "no-store"})
+    .then(function(r){ if (!r.ok) throw new Error("state.json 不存在"); return r.json(); })
+    .then(function(p){
+      CURRENT = p;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(p)); } catch(e){}
+      render(p);
+      probeServer();
+    })
+    .catch(function(err){
+      var cached = null;
+      try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch(e){}
+      if (cached) { CURRENT = cached; render(cached); probeServer(); return; }
+      fail(err.message || "未知错误");
+    });
+})();
+</script>
+</body>
+</html>

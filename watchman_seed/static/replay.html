@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>守望 · 无硬件回放</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b23; --panel2:#1b2230; --line:#2a3342;
+    --text:#e8edf5; --muted:#93a1b5; --accent:#4f8cff; --ok:#2fbf71;
+    --warn:#f2b134; --bad:#c0392b; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+  body{padding:14px;max-width:1400px;margin:0 auto}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  header h1{font-size:20px;margin:0}
+  header .sub{color:var(--muted);font-size:13px}
+  header .sp{flex:1}
+  .badge{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);
+    color:var(--muted)}
+  .grid{display:grid;grid-template-columns:260px minmax(0,1fr) 280px;gap:12px}
+  @media (max-width:1050px){ .grid{grid-template-columns:1fr} }
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px;overflow:hidden}
+  .panel h2{font-size:13px;color:var(--muted);margin:0 0 8px;font-weight:600;
+    letter-spacing:.04em;text-transform:uppercase}
+  #segList{max-height:560px;overflow:auto}
+  .grp{margin-bottom:10px}
+  .grp h3{font-size:12px;margin:0 0 4px;color:var(--muted);display:flex;
+    justify-content:space-between}
+  .seg{display:block;width:100%;text-align:left;background:var(--panel2);
+    border:1px solid var(--line);color:var(--text);border-radius:8px;
+    padding:7px 9px;margin:4px 0;font-size:12px;cursor:pointer;line-height:1.45}
+  .seg:hover{border-color:var(--accent)}
+  .seg.active{border-color:var(--accent);background:#1e2b45}
+  .seg .meta{color:var(--muted);font-size:11px}
+  canvas{width:100%;height:190px;display:block;background:#0b0f15;
+    border:1px solid var(--line);border-radius:10px}
+  .big{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:12px 0 6px}
+  .big .k{font-size:12px;color:var(--muted)}
+  .big .v{font-size:26px;font-weight:700;line-height:1.15}
+  .big .v.ok{color:var(--ok)} .big .v.warn{color:var(--warn)}
+  .big .v.bad{color:var(--bad)}
+  .conf{margin-left:auto;text-align:right}
+  .conf .bar{width:150px;height:8px;background:#0b0f15;border-radius:99px;
+    border:1px solid var(--line);overflow:hidden}
+  .conf .bar i{display:block;height:100%;background:var(--ok);width:0%}
+  .bars{margin:8px 0 4px}
+  .brow{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px}
+  .brow .nm{width:52px;color:var(--muted)}
+  .brow .tr{flex:1;height:10px;background:#0b0f15;border-radius:99px;
+    border:1px solid var(--line);overflow:hidden}
+  .brow .tr i{display:block;height:100%;background:var(--accent);width:0%}
+  .brow .pc{width:48px;text-align:right;color:var(--muted)}
+  .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{border-color:var(--accent);background:#1e2b45}
+  input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+  .tl{color:var(--muted);font-size:12px;white-space:nowrap}
+  #stats .row{display:flex;justify-content:space-between;font-size:13px;
+    padding:5px 0;border-bottom:1px dashed var(--line)}
+  #stats .row:last-child{border-bottom:none}
+  #stats .k{color:var(--muted)}
+  #stats .warnbox{margin-top:8px;font-size:12px;color:var(--warn)}
+  .bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;
+    margin-top:12px}
+  @media (max-width:1050px){ .bottom{grid-template-columns:1fr} }
+  table.cm{border-collapse:collapse;width:100%;font-size:12px}
+  table.cm th,table.cm td{border:1px solid var(--line);padding:6px 4px;text-align:center}
+  table.cm th{color:var(--muted);font-weight:600}
+  table.cm td.h{color:var(--muted);text-align:left;padding-left:8px;white-space:nowrap}
+  .proto{color:var(--muted);font-size:11px;margin-top:6px;line-height:1.5}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:640px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    padding:10px}
+  .card .v{font-size:24px;font-weight:700}
+  .card .t{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .card .n{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45}
+  .banner{margin-top:10px;padding:9px 12px;border-radius:10px;
+    background:#2a2213;border:1px solid #5a4617;color:#f0c674;font-size:12px;line-height:1.55}
+  .note{color:var(--muted);font-size:11px;margin-top:6px}
+  .err{color:var(--bad);font-size:12px}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>守望 · 无硬件回放</h1>
+  <span class="sub">P03 已采集数据驱动 · 不需要串口 / 开发板</span>
+  <span class="sp"></span>
+  <span class="badge" id="devBadge">CPU 推理</span>
+  <span class="badge" id="cntBadge">— 段</span>
+  <a href="/" style="color:var(--muted);font-size:12px;text-decoration:none">← 实时看板</a>
+</header>
+
+<div class="grid">
+  <aside class="panel">
+    <h2>数据选择器 · 66 段</h2>
+    <div id="segList"><div class="muted">加载中…</div></div>
+  </aside>
+
+  <section class="panel">
+    <h2>回放区</h2>
+    <canvas id="wave"></canvas>
+    <div class="big">
+      <div><div class="k">presence</div><div class="v" id="vPresence">—</div></div>
+      <div><div class="k">activity</div><div class="v" id="vActivity">—</div></div>
+      <div class="conf">
+        <div class="k">conf</div>
+        <div class="v" id="vConf">—</div>
+        <div class="bar"><i id="confBar"></i></div>
+      </div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="ctrl">
+      <button id="btnPlay">▶ 播放</button>
+      <button id="s1" class="on">1×</button>
+      <button id="s4">4×</button>
+      <button id="s0">即时</button>
+      <input type="range" id="tl" min="0" max="0" value="0">
+      <span class="tl" id="tlText">—</span>
+    </div>
+    <div class="note" id="winNote">窗 200 帧；P03 原始 200 Hz，约 1.0 s/窗（与现场头训练域一致）。</div>
+  </section>
+
+  <aside class="panel" id="stats">
+    <h2>本次回放统计</h2>
+    <div class="row"><span class="k">已播窗口</span><span id="stN">0</span></div>
+    <div class="row"><span class="k">窗口总数</span><span id="stTotal">—</span></div>
+    <div class="row"><span class="k">平均 conf</span><span id="stConf">—</span></div>
+    <div class="row"><span class="k">abstain 比例</span><span id="stAbst">—</span></div>
+    <div class="row"><span class="k">预测分布</span><span id="stDist">—</span></div>
+    <div class="row"><span class="k">OOD 原因</span><span id="stOod">—</span></div>
+    <div class="warnbox" id="stWarn"></div>
+  </aside>
+</div>
+
+<div class="bottom">
+  <section class="panel">
+    <h2>五类混淆矩阵（现场头）</h2>
+    <div id="cmWrap" class="muted">加载中…</div>
+    <div class="proto" id="cmProto"></div>
+  </section>
+  <section class="panel">
+    <h2>三个数字（不得混说）</h2>
+    <div class="cards" id="cards"></div>
+    <div class="banner" id="banner"></div>
+  </section>
+</div>
+
+<script>
+const S = {segs: [], cur: null, data: null, idx: 0, timer: null, speed: 1000,
+           played: new Set(), counts: {}, ood: {}, confSum: 0, nConf: 0, abst: 0};
+const $ = id => document.getElementById(id);
+
+async function jget(u){ const r = await fetch(u); if(!r.ok) throw new Error(u+' '+r.status); return r.json(); }
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,
+  c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function init(){
+  try{
+    const d = await jget('/api/replay/segments');
+    S.segs = d.segments || [];
+    $('cntBadge').textContent = `${d.count} 段 · 已加载`;
+    renderList(d);
+    if(S.segs.length) selectSegment(S.segs[0].id);
+  }catch(e){ $('segList').innerHTML = '<div class="err">清单加载失败：'+esc(e.message)+'</div>'; }
+  try{ renderEval(await jget('/api/replay/eval')); }
+  catch(e){ $('cmWrap').innerHTML = '<div class="err">评估数据缺失：'+esc(e.message)+'</div>'; }
+}
+
+function renderList(d){
+  const order = ['empty','sit','walk','stand','run'];
+  const by = {};
+  S.segs.forEach(s => (by[s.label] = by[s.label] || []).push(s));
+  let h = '';
+  order.forEach(lab => {
+    const arr = by[lab] || []; if(!arr.length) return;
+    h += `<div class="grp"><h3><span>${esc(arr[0].label_cn)} · ${esc(lab)}</span>
+      <span>${arr.length} 段</span></h3>`;
+    arr.forEach(s => {
+      h += `<button class="seg" data-id="${s.id}">
+        ${esc(s.stem.replace('segment_','#'))}
+        <span class="meta">${s.frames} 帧 · ${s.duration_s}s · ${s.n_windows} 窗</span>
+      </button>`;
+    });
+    h += '</div>';
+  });
+  $('segList').innerHTML = h;
+  $('segList').querySelectorAll('.seg').forEach(b => b.onclick = () => selectSegment(b.dataset.id));
+}
+
+async function selectSegment(id){
+  stop();
+  S.cur = id; S.played = new Set(); S.counts = {}; S.ood = {};
+  S.confSum = 0; S.nConf = 0; S.abst = 0;
+  document.querySelectorAll('.seg').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  $('vPresence').textContent = '…'; $('vActivity').textContent = '…';
+  try{
+    S.data = await jget('/api/replay/segment/' + encodeURIComponent(id));
+  }catch(e){
+    $('vActivity').textContent = '加载失败'; $('winNote').textContent = e.message; return;
+  }
+  S.idx = 0;
+  $('tl').max = Math.max(0, S.data.n_windows - 1);
+  $('tl').value = 0;
+  $('stTotal').textContent = S.data.n_windows;
+  $('winNote').textContent = `窗 ${S.data.window_frames} 帧 @ ${S.data.fps} Hz ≈ `
+    + `${(S.data.window_frames / Math.max(S.data.fps,1)).toFixed(2)} s/窗；`
+    + `本段 ${S.data.duration_s}s · ${S.data.n_windows} 窗`;
+  drawWave();
+  showWindow(0);
+}
+
+function showWindow(i){
+  if(!S.data || !S.data.windows.length) return;
+  i = Math.max(0, Math.min(i, S.data.windows.length - 1));
+  S.idx = i;
+  const w = S.data.windows[i] || {};
+  $('tl').value = i;
+  $('tlText').textContent = `窗 ${i+1}/${S.data.windows.length} · t=${(w.start_s||0).toFixed(1)}s`;
+  // presence / activity
+  const pv = $('vPresence'), av = $('vActivity'), cv = $('vConf');
+  pv.textContent = w.presence ? '有人' : '无人';
+  pv.className = 'v ' + (w.presence ? 'ok' : 'muted');
+  let act = w.final_activity || w.activity || '—';
+  av.textContent = act;
+  av.className = 'v ' + (act === '跌倒' ? 'bad' : (act === '不确定' ? 'warn' : 'ok'));
+  cv.textContent = (w.conf == null ? '—' : (w.conf * 100).toFixed(0) + '%');
+  cv.className = 'v ' + (w.abstain ? 'warn' : 'ok');
+  $('confBar').style.width = ((w.conf || 0) * 100).toFixed(0) + '%';
+  $('confBar').style.background = w.abstain ? 'var(--warn)' : 'var(--ok)';
+  // top4 bars
+  const probs = Object.entries(w.probs || {}).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  $('bars').innerHTML = probs.map(([k,v]) =>
+    `<div class="brow"><span class="nm">${esc(k)}</span>
+     <span class="tr"><i style="width:${(v*100).toFixed(1)}%"></i></span>
+     <span class="pc">${(v*100).toFixed(1)}%</span></div>`).join('')
+    || '<div class="muted" style="font-size:12px">无概率输出</div>';
+  // stats (只统计已播窗口，去重)
+  if(!S.played.has(i)){
+    S.played.add(i);
+    S.counts[act] = (S.counts[act] || 0) + 1;
+    S.confSum += (w.conf || 0); S.nConf += 1;
+    if(w.abstain) S.abst += 1;
+    (w.ood_reason || []).forEach(r => S.ood[r] = (S.ood[r] || 0) + 1);
+  }
+  renderStats();
+  drawWave();
+}
+
+function renderStats(){
+  $('stN').textContent = S.played.size;
+  $('stConf').textContent = S.nConf ? (S.confSum / S.nConf * 100).toFixed(1) + '%' : '—';
+  $('stAbst').textContent = S.nConf ? (S.abst / S.nConf * 100).toFixed(1) + '%' : '—';
+  $('stDist').textContent = Object.entries(S.counts).sort((a,b)=>b[1]-a[1])
+    .map(([k,v]) => `${k}×${v}`).join('、') || '—';
+  $('stOod').textContent = Object.entries(S.ood).map(([k,v]) => `${k}×${v}`)
+    .join('、') || '无';
+  const w = (S.data && S.data.windows[S.idx]) || {};
+  $('stWarn').textContent = (w.ood_reason && w.ood_reason.length)
+    ? '当前窗口触发 OOD：' + w.ood_reason.join(' / ') + '（已拒识，不告警）' : '';
+}
+
+function drawWave(){
+  const c = $('wave'), dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(300, rect.width * dpr);
+  c.height = Math.max(140, rect.height * dpr);
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = c.width / dpr, H = c.height / dpr;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = '#223047'; g.lineWidth = 1;
+  for(let i=1;i<4;i++){ g.beginPath(); g.moveTo(0,H*i/4); g.lineTo(W,H*i/4); g.stroke(); }
+  if(!S.data){ return; }
+  const {x, y} = S.data.amp_trace;
+  if(!y || y.length < 2) return;
+  const xmin = x[0], xmax = x[x.length - 1] || 1;
+  let ymin = Math.min(...y), ymax = Math.max(...y);
+  if(ymax - ymin < 1e-6){ ymax = ymin + 1; }
+  const pad = 10;
+  const px = t => pad + (W - 2*pad) * ((t - xmin) / Math.max(xmax - xmin, 1e-6));
+  const py = v => H - pad - (H - 2*pad) * ((v - ymin) / (ymax - ymin));
+  g.strokeStyle = '#5d7896'; g.lineWidth = 1;
+  g.beginPath();
+  for(let i=0;i<y.length;i++){ const X=px(x[i]), Y=py(y[i]); i?g.lineTo(X,Y):g.moveTo(X,Y); }
+  g.stroke();
+  const w = (S.data.windows || [])[S.idx];
+  if(w){
+    g.fillStyle = 'rgba(79,140,255,0.16)';
+    const x0 = px(w.start_s), x1 = px(w.end_s);
+    g.fillRect(x0, pad, Math.max(2, x1-x0), H-2*pad);
+    g.strokeStyle = '#4f8cff'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(x0, pad); g.lineTo(x0, H-pad); g.stroke();
+    g.beginPath(); g.moveTo(x1, pad); g.lineTo(x1, H-pad); g.stroke();
+  }
+  g.fillStyle = '#93a1b5'; g.font = '11px sans-serif';
+  g.fillText((ymax).toFixed(1), 4, 12);
+  g.fillText((ymin).toFixed(1), 4, H - 4);
+}
+
+function step(){
+  if(!S.data) return;
+  if(S.idx >= S.data.windows.length - 1){ stop(); return; }
+  showWindow(S.idx + 1);
+}
+
+function play(){
+  if(!S.data) return;
+  if(S.timer) { stop(); return; }
+  $('btnPlay').textContent = '⏸ 暂停';
+  if(S.speed <= 60){ // 即时：直接播完
+    for(let i=S.idx+1;i<S.data.windows.length;i++){ showWindow(i); }
+    stop(); return;
+  }
+  S.timer = setInterval(step, S.speed);
+}
+function stop(){
+  if(S.timer){ clearInterval(S.timer); S.timer = null; }
+  $('btnPlay').textContent = '▶ 播放';
+}
+
+function setSpeed(ms, btn){
+  S.speed = ms;
+  ['s1','s4','s0'].forEach(id => $(id).classList.toggle('on', id === btn));
+  if(S.timer){ clearInterval(S.timer); S.timer = setInterval(step, ms); }
+}
+
+function renderEval(d){
+  const cls = d.classes || [], cm = d.confusion || [];
+  const maxRow = cm.map(r => Math.max(1, r.reduce((a,b)=>a+b,0)));
+  let h = '<table class="cm"><tr><th>真实 \\ 预测</th>';
+  cls.forEach(c => h += `<th>${esc(c)}</th>`); h += '<th>召回</th></tr>';
+  cm.forEach((row, i) => {
+    h += `<tr><td class="h">${esc(cls[i])}</td>`;
+    const tot = maxRow[i];
+    row.forEach((v, j) => {
+      const a = v / tot;
+      const bg = i === j ? `rgba(47,191,113,${(0.10 + 0.65 * a).toFixed(3)})`
+                         : `rgba(192,57,43,${(0.05 + 0.45 * a).toFixed(3)})`;
+      h += `<td style="background:${bg}">${v}</td>`;
+    });
+    h += `<td>${(row[i] / tot * 100).toFixed(1)}%</td></tr>`;
+  });
+  h += '</table>';
+  $('cmWrap').innerHTML = h;
+  $('cmProto').textContent = `协议：${d.protocol}；n=${d.n_windows} 窗 / `
+    + `${d.n_segments} 段；整体 OOF 准确率 ${(d.acc*100).toFixed(1)}%；`
+    + `折内：${(d.fold_acc||[]).map(a=>(a*100).toFixed(1)).join(' / ')}%。`;
+  const tn = d.three_numbers || {};
+  const cards = [
+    ['零样本', tn.zero_shot, 'bad'],
+    ['LOPO', tn.lopo_mean, 'warn'],
+    ['现场 few-shot', tn.few_shot, 'ok'],
+  ];
+  $('cards').innerHTML = cards.map(([t, v, c]) => v ? `
+    <div class="card"><div class="t">${t}</div>
+      <div class="v" style="color:var(--${c=== 'bad'?'bad':(c==='warn'?'warn':'ok')})">
+        ${v.value}%</div>
+      <div class="n">${esc(v.note)}</div></div>` : '').join('');
+  $('banner').textContent = d.warning || '';
+}
+
+$('btnPlay').onclick = play;
+$('s1').onclick = () => setSpeed(1000, 's1');
+$('s4').onclick = () => setSpeed(250, 's4');
+$('s0').onclick = () => setSpeed(40, 's0');
+$('tl').oninput = e => { stop(); showWindow(parseInt(e.target.value || '0', 10)); };
+window.addEventListener('resize', drawWave);
+init();
+</script>
+</body>
+</html>

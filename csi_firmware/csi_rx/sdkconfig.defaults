@@ -1,0 +1,12 @@
+# 接收端默认配置
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_FREERTOS_HZ=1000
+
+# ★ 关键：ESP-IDF 默认关闭 CSI（Kconfig 里 default n），
+#   不开启的话 esp_wifi_set_csi_config() / esp_wifi_set_csi() 全部返回 ESP_FAIL
+CONFIG_ESP_WIFI_CSI_ENABLED=y
+
+# 降低日志等级，避免和 CSI 数据抢串口带宽
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_LOG_DEFAULT_LEVEL=2

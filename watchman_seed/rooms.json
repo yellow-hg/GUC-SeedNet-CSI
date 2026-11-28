@@ -1,0 +1,22 @@
+{
+  "tenant_id": "family-001",
+  "person": "爷爷",
+  "updated": "2026-11-25",
+  "_说明": "name/port/baseline 是串口采集用的；is_bedroom 决定能否判断起床/就寝/起夜；expected=true 的房间即使当天零观测，也必须在报告里被点名；tenant_id 用于多租户（机构版一个主机管多户）。is_bedroom 不写时按房间名含「卧/床/睡」自动识别。",
+  "rooms": [
+    {
+      "name": "主卧",
+      "port": "COM12",
+      "baseline": "csi_firmware/tools/raw/amp_baseline.json",
+      "is_bedroom": true,
+      "expected": true
+    },
+    {
+      "name": "卫生间",
+      "port": "COM13",
+      "baseline": "csi_firmware/tools/raw/amp_baseline_onsite.json",
+      "is_bedroom": false,
+      "expected": true
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software or its evaluation protocol, please cite it as below."
+title: "GUC SeedNet CSI: A Reproducible Wi-Fi CSI Sensing Stack on ESP32-S3"
+abstract: >-
+  A two-board ESP32-S3 Wi-Fi CSI sensing stack for single-room activity and fall
+  monitoring, including ESP-IDF firmware, a segment-disjoint evaluation protocol,
+  ONNX models, a REST/MCP service and Raspberry Pi deployment. The repository
+  reports quantified negative results for zero-shot cross-position and
+  cross-person transfer instead of claiming general cross-domain accuracy.
+version: 2.0.0
+date-released: 2026-11-29
+license: MIT
+license-url: https://github.com/yellow-hg/GUC-SeedNet-CSI/blob/main/LICENSE
+url: https://github.com/yellow-hg/GUC-SeedNet-CSI
+repository-code: https://github.com/yellow-hg/GUC-SeedNet-CSI
+type: software
+keywords:
+  - wifi-csi
+  - esp32-s3
+  - channel-state-information
+  - fall-detection
+  - activity-recognition
+  - edge-ai
+  - onnx
+  - domain-shift
+authors:
+  - name: "Watchman Project Team, Geely University of China"
+    affiliation: "School of Intelligent Science and Technology, Geely University of China"
+preferred-citation:
+  type: software
+  title: "GUC SeedNet CSI"
+  authors:
+    - name: "Watchman Project Team"
+  year: 2026
+  version: 2.0.0
+  url: https://github.com/yellow-hg/GUC-SeedNet-CSI

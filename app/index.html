@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>守望 · 家里现在</title>
+<meta name="description" content="守望：不装摄像头，也能知道家里老人好不好。">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="守望">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="stylesheet" href="./common.css">
+<script src="./common.js"></script>
+<style>
+  .hero{margin-top:6px}
+  .now-label{font-size:15px;color:var(--muted);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
+  .certainty{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 12px;border-radius:999px;
+    background:var(--card2);font-size:14.5px;font-weight:700;color:var(--muted)}
+  .certainty .led{width:9px;height:9px;border-radius:50%;background:var(--st,var(--muted))}
+  .alarm-tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(239,68,68,.14);
+    border:1px solid rgba(239,68,68,.4);font-size:16px;font-weight:800;color:#fecaca;line-height:1.45}
+  :root[data-theme="light"] .alarm-tip{color:#991b1b}
+  .bars-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .bars-head h2{margin:0}
+  .bars-head .hint{font-size:12.5px;color:var(--muted)}
+  .foot{margin:18px 0 6px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .upd{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<div id="offlineBar" class="offline hidden" role="alert">
+  设备离线
+  <small>上次更新 <span id="offlineAgo">—</span> · 正在自动重试，无需操作</small>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="who">
+      <span class="elder" id="elderName">爷爷</span>
+      <span class="room" id="roomName">主卧</span>
+    </div>
+    <div class="spacer"></div>
+    <span class="dot" id="statusDot" title="连接状态"></span>
+  </header>
+
+  <section class="hero st-off" id="hero" aria-live="polite">
+    <div class="now-label" id="nowLabel">正在连接家里…</div>
+    <div class="big" id="bigStatus">—</div>
+    <div class="sub" id="subLine">正在获取状态</div>
+    <div class="certainty" id="certaintyBox"><span class="led"></span><span id="certaintyText">等待数据</span></div>
+    <div class="alarm-tip hidden" id="alarmTip">检测到疑似跌倒，请立即查看老人情况，并联系护工或拨打 120。</div>
+  </section>
+
+  <section class="card" aria-labelledby="barsTitle">
+    <div class="bars-head">
+      <h2 id="barsTitle">可能的状态</h2>
+      <span class="hint" id="barsHint">按可能性排序</span>
+    </div>
+    <div id="bars"></div>
+    <button class="more-btn" id="moreBtn" type="button" aria-expanded="false">展开全部 9 类</button>
+  </section>
+
+  <section class="actions" aria-label="操作">
+    <button class="btn" id="callBtn" type="button">联系护工</button>
+    <a class="btn ghost" id="detailBtn" href="./history.html">查看详情</a>
+    <button class="btn" id="ackBtn" type="button">我知道了</button>
+  </section>
+
+  <p class="foot">
+    守望 · 不装摄像头、不戴设备<br>
+    本产品为辅助安全提醒，不能替代人工照护
+  </p>
+</div>
+
+<nav class="nav" aria-label="主导航">
+  <a href="./index.html" class="active"><span class="ico">⌂</span>首页</a>
+  <a href="./history.html"><span class="ico">≡</span>记录</a>
+  <a href="./settings.html"><span class="ico">⚙</span>设置</a>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = W.el;
+  var elderEl = $('elderName'), roomEl = $('roomName');
+  var hero = $('hero'), dot = $('statusDot'), big = $('bigStatus');
+  var nowLabel = $('nowLabel'), subLine = $('subLine');
+  var certaintyText = $('certaintyText'), alarmTip = $('alarmTip');
+  var barsEl = $('bars'), moreBtn = $('moreBtn'), barsHint = $('barsHint');
+  var offlineBar = $('offlineBar'), offlineAgo = $('offlineAgo');
+
+  var settings = W.readSettings();
+  var lastState = null, lastOk = 0, failCount = 0, offline = false;
+  var expanded = false, timer = null, acknowledged = false, wasFall = false;
+
+  elderEl.textContent = settings.elder || '爷爷';
+  roomEl.textContent = settings.room || '主卧';
+
+  function paintChrome(st, status) {
+    var name = (settings.elder || '爷爷');
+    if (status.key === 'fall') {
+      nowLabel.textContent = name + '可能跌倒了';
+      alarmTip.classList.remove('hidden');
+      document.body.classList.add('alarm');
+    } else if (status.key === 'watch') {
+      nowLabel.textContent = '需要留意';
+      alarmTip.classList.add('hidden');
+      document.body.classList.remove('alarm');
+    } else if (status.key === 'off') {
+      nowLabel.textContent = '暂时联系不上家里';
+      alarmTip.classList.add('hidden');
+      document.body.classList.remove('alarm');
+    } else if (status.key === 'empty') {
+      nowLabel.textContent = '房间现在是空的';
+      alarmTip.classList.add('hidden');
+      document.body.classList.remove('alarm');
+    } else if (status.key === 'unsure') {
+      nowLabel.textContent = '系统看不太清';
+      alarmTip.classList.add('hidden');
+      document.body.classList.remove('alarm');
+    } else if (status.key === 'ok') {
+      nowLabel.textContent = name + '现在';
+      alarmTip.classList.add('hidden');
+      document.body.classList.remove('alarm');
+    } else {
+      nowLabel.textContent = '正在连接家里…';
+      alarmTip.classList.add('hidden');
+      document.body.classList.remove('alarm');
+    }
+    hero.className = 'hero ' + status.cls;
+    dot.style.background = status.color;
+    dot.style.boxShadow = '0 0 0 5px ' + status.color + '22';
+    big.textContent = status.big;
+  }
+
+  function certainty(st, status) {
+    if (status.key === 'off') return '设备离线';
+    if (!st) return '等待数据';
+    if (status.key === 'fall') return '系统很确定 · 请立即确认';
+    if (status.key === 'watch') return '系统有怀疑 · 请看一眼';
+    if (status.key === 'unsure' || st.conf === null) return '系统看不太清';
+    if (st.conf >= 0.9) return '系统很确定';
+    if (st.conf >= 0.7) return '系统比较确定';
+    return '系统不太确定';
+  }
+
+  function render(st) {
+    var status = W.statusOf(st, offline);
+    paintChrome(st, status);
+
+    var fall = status.key === 'fall';
+    ackBtn.className = fall ? 'btn danger' : (status.key === 'off' ? 'btn' : 'btn');
+    if (fall && !acknowledged) {
+      ackBtn.textContent = '我知道了';
+    } else {
+      ackBtn.textContent = '我知道了';
+    }
+
+    if (status.key === 'off') {
+      subLine.innerHTML = '最后联系 <b>' + W.ago(null, lastOk) + '</b>';
+      certaintyText.textContent = '设备离线';
+      barsHint.textContent = '上次已知状态';
+    } else if (st) {
+      var agree = (st.total && st.final !== '不确定') ? (st.agree + '/' + st.total) : '—';
+      subLine.innerHTML = '置信 <b>' + W.pct(st.conf) + '</b> · 一致度 <b>' + agree +
+        '</b> · 更新于 <b class="upd">' + W.ago(st.ts, lastOk) + '</b>';
+      certaintyText.textContent = certainty(st, status);
+      barsHint.textContent = '按可能性排序';
+    } else {
+      subLine.textContent = '正在获取状态';
+      certaintyText.textContent = '等待数据';
+    }
+
+    if (st && st.probs) renderBars(st.probs); else if (!st) renderBars(null);
+
+    // 跌倒声音：只在从"非跌倒"进入"跌倒"时响一次
+    if (fall && !wasFall) { W.beep(2); acknowledged = false; }
+    wasFall = fall;
+  }
+
+  function renderBars(probs) {
+    barsEl.innerHTML = '';
+    var entries = [];
+    if (probs) {
+      for (var k in probs) {
+        if (Object.prototype.hasOwnProperty.call(probs, k) && isFinite(parseFloat(probs[k]))) {
+          entries.push([W.cn(k), parseFloat(probs[k])]);
+        }
+      }
+      entries.sort(function (a, b) { return b[1] - a[1]; });
+      // 补齐 9 类：接口没给的类补 0，保证"9 类全显示"
+      W.CLASSES.forEach(function (c) {
+        var has = entries.some(function (e) { return e[0] === c; });
+        if (!has) entries.push([c, 0]);
+      });
+    }
+    if (!entries.length) {
+      barsEl.innerHTML = '<div class="hint" style="padding:8px 0">暂时没有可显示的状态细分</div>';
+      moreBtn.classList.add('hidden');
+      return;
+    }
+    if (entries.length <= 1) {
+      barsEl.innerHTML = '<div class="hint" style="padding:8px 0">正在等待更完整的判断…</div>';
+      moreBtn.classList.add('hidden');
+      return;
+    }
+    moreBtn.classList.toggle('hidden', entries.length <= 3);
+    moreBtn.textContent = expanded ? '收起' : ('展开全部 ' + entries.length + ' 类');
+    // 9 类全部渲染进 DOM：前 3 名常显，其余默认隐藏，点「展开」显示
+    entries.forEach(function (e, idx) {
+      var row = document.createElement('div');
+      row.className = 'bar' + (e[0] === '跌倒' ? ' fall' : '') +
+        (idx >= 3 && !expanded ? ' hidden' : '') + (idx >= 3 ? ' extra' : '');
+      var p = Math.max(0, Math.min(1, e[1]));
+      row.innerHTML =
+        '<span class="name">' + W.esc(e[0]) + '</span>' +
+        '<span class="track"><span class="fill" style="width:0%"></span></span>' +
+        '<span class="val">' + W.pct(p) + '</span>';
+      barsEl.appendChild(row);
+      // 下一帧再设宽度，触发过渡
+      requestAnimationFrame(function () {
+        var fill = row.querySelector('.fill');
+        if (fill) fill.style.width = (p * 100).toFixed(1) + '%';
+      });
+    });
+  }
+
+  function setOffline(on) {
+    offline = on;
+    offlineBar.classList.toggle('hidden', !on);
+    document.body.classList.toggle('is-offline', on);
+    if (on) offlineAgo.textContent = W.ago(null, lastOk);
+    render(lastState);
+  }
+
+  function tick() {
+    W.getJSON('/api/state', 5000).then(function (raw) {
+      if (!raw || raw._offline === true || raw.offline === true) throw new Error('offline');
+      lastState = W.normalize(raw);
+      lastOk = Date.now();
+      failCount = 0;
+      if (offline) setOffline(false); else render(lastState);
+      schedule();
+    }).catch(function () {
+      failCount++;
+      var stale = lastOk && (Date.now() - lastOk > Math.max(15000, settings.interval * 4000));
+      if (!offline && (failCount >= 2 || stale || navigator.onLine === false)) setOffline(true);
+      schedule();
+    });
+  }
+
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    var ms = Math.max(2, Math.min(30, parseInt(settings.interval, 10) || 3)) * 1000;
+    timer = setTimeout(tick, document.hidden ? ms * 3 : ms);
+  }
+
+  // 每秒刷新"更新于"
+  setInterval(function () {
+    if (lastState && !offline) {
+      var el = subLine.querySelector('.upd');
+      if (el) el.textContent = W.ago(lastState.ts, lastOk);
+    }
+    if (offline) offlineAgo.textContent = W.ago(null, lastOk);
+  }, 1000);
+
+  moreBtn.addEventListener('click', function () {
+    expanded = !expanded;
+    moreBtn.setAttribute('aria-expanded', String(expanded));
+    renderBars(lastState && lastState.probs);
+  });
+
+  $('callBtn').addEventListener('click', function () {
+    var s = W.readSettings();
+    if (s.phone) { location.href = 'tel:' + String(s.phone).replace(/[^\d+]/g, ''); }
+    else {
+      W.toast('请先在「设置」里填写护工电话');
+      setTimeout(function () { location.href = './settings.html'; }, 1100);
+    }
+  });
+
+  $('ackBtn').addEventListener('click', function () {
+    var fall = lastState && (lastState.fall === 'CONFIRMED' || lastState.fall === 'ESCALATED' || lastState.final === '跌倒');
+    if (!fall) { W.toast('当前没有需要确认的告警'); return; }
+    acknowledged = true;
+    W.postJSON('/alert/ack', { room: W.readSettings().room, operator: '家属' }, 5000)
+      .then(function () { W.toast('已确认，告警已停止升级'); })
+      .catch(function () { W.toast('已在本机确认（网络恢复后会同步）'); })
+      .then(function () {
+        alarmTip.classList.add('hidden');
+        document.body.classList.remove('alarm');
+        W.beep(1);
+      });
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { failCount = 0; tick(); }
+  });
+  window.addEventListener('online', function () { failCount = 0; tick(); });
+  window.addEventListener('offline', function () { setOffline(true); });
+
+  W.registerSW();
+  tick();
+})();
+</script>
+</body>
+</html>

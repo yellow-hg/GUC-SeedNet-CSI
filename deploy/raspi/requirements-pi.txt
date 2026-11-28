@@ -1,0 +1,18 @@
+# 守望 · 树莓派（Pi 4/5，ARM64 Bookworm）依赖清单
+# 只含 CPU 推理需要；**不含 torch / onnx 导出工具**（Pi 上不训练、不导出）
+#
+# 安装（install_pi.sh 会自动执行）：
+#   /opt/watchman/venv/bin/pip install -r requirements-pi.txt
+#
+# 说明：
+#   * onnxruntime 用 CPU 版即可；ARM64 官方 wheel 从 1.17+ 提供
+#   * uvicorn[standard] 会带 uvloop/httptools，在 Pi 上可选但建议保留
+#   * numpy<2 以兼容现有 numpy1 保存的 npz / 模型导出代码
+
+onnxruntime>=1.17,<1.21
+fastapi>=0.110,<0.116
+uvicorn[standard]>=0.27,<0.33
+pyserial>=3.5,<4
+numpy>=1.26,<2
+pydantic>=2.5,<3
+paho-mqtt>=2.0,<3

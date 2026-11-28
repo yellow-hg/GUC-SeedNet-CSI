@@ -1,0 +1,55 @@
+{
+  "dataset": "sw",
+  "split": "test",
+  "tta": "proto",
+  "common4": true,
+  "corrupt": "none",
+  "level": 0,
+  "metrics": {
+    "n_seg": 300,
+    "acc": 0.37666666666666665,
+    "macro_f1": 0.25315125066880684,
+    "ece": 0.39319255173206324,
+    "fall_f1": 0.5112359550561798,
+    "per_class_recall": {
+      "walk": 0.1,
+      "turn": 0.05,
+      "squat": 0.21666666666666667,
+      "fall": 0.7583333333333333
+    },
+    "confusion": [
+      [
+        6,
+        0,
+        0,
+        54
+      ],
+      [
+        0,
+        3,
+        10,
+        47
+      ],
+      [
+        2,
+        1,
+        13,
+        44
+      ],
+      [
+        7,
+        0,
+        22,
+        91
+      ]
+    ],
+    "allowed": [
+      "walk",
+      "turn",
+      "squat",
+      "fall"
+    ]
+  },
+  "tta_drift_mean": 0.6266080021858216,
+  "tta_gated_frac": 0.0
+}

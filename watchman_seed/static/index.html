@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>守望 · 实时状态感知</title>
+<style>
+:root{
+  --bg:#080c12; --card:#111823; --card2:#182231; --bd:#263343;
+  --fg:#eaf1f8; --dim:#93a7bb; --acc:#4b9cf5;
+  --ok:#22c55e; --warn:#eab308; --bad:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+  padding:14px;max-width:1040px;margin:0 auto;line-height:1.45}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:700}
+.btn-ghost{background:var(--card2);color:var(--fg);border:1px solid var(--bd)}
+.btn-ghost:active{transform:scale(.97)}
+select{background:var(--card2);color:var(--fg);border:1px solid var(--bd);border-radius:10px;
+  padding:9px 11px;font-size:15px;min-width:118px;font-family:inherit}
+/* ---------- 顶栏 ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:12px}
+h1{font-size:19px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
+.grow{flex:1}
+.badge{font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--bd);
+  color:var(--dim);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.badge b{color:var(--fg);font-weight:800}
+.badge.on{color:var(--ok);border-color:#1f6b3a;background:#0c2417}
+.badge.off{color:var(--warn);border-color:#665414;background:#241d07}
+.badge.model{color:var(--acc);border-color:#1f4f7a;background:#0b1a2a}
+#offlineBadge{display:none;color:#fff;background:var(--bad);border-color:#7a1f23;font-weight:800}
+#offlineBadge.show{display:inline-flex}
+/* ---------- 顶部跌倒红条 ---------- */
+#fallTopBanner{display:none;background:#5b0f13;border:2px solid var(--bad);border-radius:12px;
+  padding:11px 14px;margin-bottom:12px;font-weight:900;font-size:16px;color:#ffe3e4;
+  align-items:center;gap:10px;flex-wrap:wrap;animation:flashBorder 1.1s infinite}
+#fallTopBanner.show{display:flex}
+@keyframes flashBorder{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 0 7px rgba(239,68,68,.25)}}
+/* ---------- 主状态 ---------- */
+#statusBlock{border-radius:18px;padding:22px 20px 18px;margin-bottom:12px;border:2px solid var(--bd);
+  background:var(--card);transition:border-color .2s,background .2s}
+#statusBlock.abstain{border-style:dashed;border-color:#5c6b7d}
+#statusBlock .big{font-size:54px;font-weight:900;line-height:1.08;letter-spacing:2px;word-break:break-all}
+#statusBlock .sub{font-size:15.5px;color:var(--dim);margin-top:9px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#statusBlock .sub b{color:var(--fg)}
+.tag{font-size:12px;padding:3px 9px;border-radius:8px;background:var(--card2);border:1px solid var(--bd);color:var(--dim)}
+/* ---------- 卡片/面板 ---------- */
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 14px;margin-bottom:12px}
+.panel h2{font-size:13.5px;color:var(--dim);font-weight:700;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;letter-spacing:.5px}
+.panel h2 .grow{flex:1}
+.hint{font-size:12.5px;color:var(--dim)}
+/* ---------- 9 类概率条 ---------- */
+.prob-list{display:flex;flex-direction:column;gap:7px}
+.prob-row{display:grid;grid-template-columns:74px 1fr 62px;align-items:center;gap:9px;
+  padding:5px 7px;border-radius:9px;border:1px solid transparent}
+.prob-row.top{border-color:var(--bd);background:var(--card2)}
+.prob-row .pname{font-weight:800;font-size:14.5px;white-space:nowrap}
+.prob-row .pbar{height:12px;border-radius:7px;background:#1b2533;overflow:hidden;border:1px solid #243140}
+.prob-row .pbar i{display:block;height:100%;width:0;border-radius:7px;transition:width .4s ease}
+.prob-row .ppct{text-align:right;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.prob-row.dim .ppct{color:var(--dim);font-weight:600}
+/* ---------- 投票表 ---------- */
+.votes{width:100%;border-collapse:collapse;font-size:14px}
+.votes th,.votes td{padding:8px 7px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+.votes th{color:var(--dim);font-size:12.5px;font-weight:600}
+.votes tr:last-child td{border-bottom:none}
+.votes .agree{color:var(--ok);font-weight:900}
+.votes .differ{color:var(--dim)}
+.votes .mname{font-weight:700;color:var(--fg)}
+/* ---------- 跌倒状态条 ---------- */
+.fallbar{display:flex;gap:8px}
+.fallbar .seg{flex:1;text-align:center;padding:9px 4px;border-radius:10px;border:1px solid var(--bd);
+  color:var(--dim);font-weight:800;font-size:13.5px;background:var(--card2)}
+.fallbar .seg.active-none{color:var(--dim);background:#1a2432;border-color:#33404f}
+.fallbar .seg.active-watch{color:#1a1400;background:var(--warn);border-color:#8a6f13}
+.fallbar .seg.active-confirmed{color:#fff;background:var(--bad);border-color:#7a1f23;animation:flash 1s infinite}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.62}}
+/* ---------- 信号 ---------- */
+.sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sig .box{background:var(--card2);border:1px solid var(--bd);border-radius:11px;padding:10px 11px}
+.sig .k{font-size:12px;color:var(--dim)}
+.sig .v{font-size:21px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+.ampbar{height:10px;border-radius:6px;background:#1b2533;border:1px solid #243140;overflow:hidden;margin-top:7px}
+.ampbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .4s}
+/* ---------- 事件 ---------- */
+.events{width:100%;border-collapse:collapse;font-size:13px}
+.events th,.events td{padding:6px 7px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+.events th{color:var(--dim);font-size:12px;font-weight:600}
+.events td.mono{font-family:Consolas,"Courier New",monospace;font-size:12px;color:var(--dim);word-break:break-all}
+.events tr:last-child td{border-bottom:none}
+/* ---------- 底部 ---------- */
+footer{border-top:1px solid var(--bd);margin-top:6px;padding:12px 2px 26px;color:var(--dim);font-size:12.5px;line-height:1.8}
+footer b{color:var(--fg)}
+body.night{--bg:#04070a;--card:#0b1017;--card2:#121a24;--fg:#dbe6f1;--dim:#7d8fa3}
+body.night #statusBlock .big{font-size:64px}
+/* ---------- 手机竖屏 ---------- */
+@media (max-width:560px){
+  body{padding:10px}
+  h1{font-size:17px}
+  #statusBlock{padding:18px 14px 15px}
+  #statusBlock .big{font-size:44px;letter-spacing:1px}
+  .prob-row{grid-template-columns:1fr auto;gap:5px 8px}
+  .prob-row .pname{grid-column:1;grid-row:1}
+  .prob-row .ppct{grid-column:2;grid-row:1}
+  .prob-row .pbar{grid-column:1/-1;grid-row:2}
+  .votes thead{display:none}
+  .votes tr{display:block;border-bottom:1px solid var(--bd);padding:7px 0}
+  .votes td{display:block;border:none;padding:2px 0}
+  .votes td::before{content:attr(data-label);display:inline-block;min-width:64px;color:var(--dim);font-size:12px}
+  .sig{grid-template-columns:1fr 1fr}
+  .sig .box:last-child{grid-column:1/-1}
+  .fallbar{flex-direction:column}
+  #fallTopBanner{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>🛡️ 守望 · 实时状态感知</h1>
+  <div class="grow"></div>
+  <select id="roomSel" aria-label="房间"><option value="主卧">主卧</option></select>
+  <span id="modelBadge" class="badge model" title="当前推理路由">路由 <b id="routeText">—</b></span>
+  <span id="calBadge" class="badge off">校准：未校准</span>
+  <span id="offlineBadge" class="badge">● 离线</span>
+  <button id="muteBtn" class="btn-ghost" title="跌倒确认时是否蜂鸣">声音：开</button>
+  <button id="nightBtn" class="btn-ghost" title="夜班模式：降低亮度、放大状态">夜间</button>
+  <button id="exportBtn" class="btn-ghost" title="导出本机事件记录">导出记录</button>
+</div>
+
+<div id="fallTopBanner">🚨 检测到跌倒（双模型确认）— 请立即到房间查看！</div>
+
+<div id="statusBlock">
+  <div class="big" id="bigState">连接中…</div>
+  <div class="sub">
+    <span id="subPresence">存在：—</span>
+    <span id="subConf">置信：—</span>
+    <span id="subAgree">一致度 —</span>
+    <span id="abstainTag" class="tag" style="display:none">拒识</span>
+    <span id="tsTag" class="tag">—</span>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>九类概率分布 <span class="grow"></span><span class="hint">按概率降序 · 最高者高亮</span></h2>
+  <div id="probsList" class="prob-list"><div class="hint">加载中…</div></div>
+</div>
+
+<div class="panel">
+  <h2>三模型投票明细 <span class="grow"></span><span class="hint" id="votesHint">—</span></h2>
+  <table class="votes" id="votesTable">
+    <thead><tr><th>模型</th><th>判成</th><th>置信度</th><th>与最终一致</th></tr></thead>
+    <tbody id="votesBody"><tr><td colspan="4" class="hint">暂无投票数据</td></tr></tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>跌倒状态 <span class="grow"></span><span class="hint">观察 → 确认 → 升级</span></h2>
+  <div class="fallbar" id="fallBar">
+    <div class="seg" data-fs="NONE" id="fsNone">无人跌倒</div>
+    <div class="seg" data-fs="WATCH" id="fsWatch">观察中 WATCH</div>
+    <div class="seg" data-fs="CONFIRMED" id="fsConfirmed">确认跌倒 CONFIRMED</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>信号质量</h2>
+  <div class="sig">
+    <div class="box"><div class="k">幅度比值 ratio</div><div class="v" id="ratio">—</div></div>
+    <div class="box"><div class="k">当前幅度 amp_mean</div><div class="v" id="ampMean">—</div>
+      <div class="ampbar"><i id="ampBar"></i></div></div>
+    <div class="box"><div class="k">环境漂移 drift</div><div class="v" id="drift">—</div>
+      <div class="hint" id="driftHint">阈值 0.15</div></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>最近事件（见证链，最多 20 条）</h2>
+  <table class="events">
+    <thead><tr><th style="width:96px">时间</th><th style="width:104px">类型</th><th>内容</th></tr></thead>
+    <tbody id="events"><tr><td colspan="3" class="hint">加载中…</td></tr></tbody>
+  </table>
+</div>
+
+<footer>
+  <div>数据来源：<b>实测回放 / 实时串口</b>（由接入进程决定；看板只读状态，不采集图像与音频）</div>
+  <div>数据集边界：<b>1 名受试者 · 1 个位置</b>；跨位置 / 跨人效果未在本页展示，请以现场校准后的实测为准。</div>
+  <div>本机页面 · 无外部依赖 · 断网可用</div>
+</footer>
+
+<script>
+"use strict";
+/* ================= 基础 ================= */
+const $ = id => document.getElementById(id);
+const CN9 = ["无人","行走","跑步","转身","跳跃","挥手","蹲下","跌倒","坐着"];
+const COLOR = {
+  "无人":"#8b98a8", "行走":"#3b82f6", "跑步":"#1d4ed8", "转身":"#06b6d4",
+  "跳跃":"#a855f7", "挥手":"#eab308", "蹲下":"#f97316", "跌倒":"#ef4444",
+  "坐着":"#22c55e", "不确定":"#9ca3af"
+};
+let currentRoom = null;
+let roomsLoaded = false;
+let lastState = null;
+let offline = false;
+let muted = false;
+try { muted = localStorage.getItem("wm_muted") === "1"; } catch(e) {}
+let audioCtx = null;
+let lastBeepAt = 0;
+
+/* ================= 工具 ================= */
+function clsColor(name){ return COLOR[name] || "#9ca3af"; }
+function pct(v){ return (v === null || v === undefined) ? "—" : (Number(v)*100).toFixed(1) + "%"; }
+function num(v, digits=2){ return (v === null || v === undefined || isNaN(Number(v))) ? "—" : Number(v).toFixed(digits); }
+function fmtTime(ts){
+  if(!ts) return "—";
+  return String(ts).replace("T"," ").slice(0,19);
+}
+async function fetchJSON(url, timeoutMs=2200){
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try{
+    const r = await fetch(url, {signal: ctrl.signal, cache: "no-store"});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+function setOffline(on){
+  offline = !!on;
+  $("offlineBadge").classList.toggle("show", offline);
+}
+
+/* ================= 顶部：房间 / 校准 / 路由 ================= */
+async function loadRooms(){
+  try{
+    const r = await fetchJSON("/api/rooms", 2500);
+    const rooms = (r && r.rooms) || [];
+    const sel = $("roomSel");
+    const names = rooms.map(x => x.name).filter(Boolean);
+    if(names.length){
+      if(!currentRoom || names.indexOf(currentRoom) < 0) currentRoom = names[0];
+      const html = names.map(n => `<option value="${n}" ${n===currentRoom?"selected":""}>${n}</option>`).join("");
+      if(sel.innerHTML !== html) sel.innerHTML = html;
+    } else if(!currentRoom){ currentRoom = "主卧"; }
+    if(!roomsLoaded){
+      sel.onchange = () => { currentRoom = sel.value; lastState = null; tickState(); tickAlerts(); };
+      roomsLoaded = true;
+    }
+    const on = !!(r && r.calibrated);
+    const cb = $("calBadge");
+    cb.className = "badge " + (on ? "on" : "off");
+    cb.textContent = on ? "校准：已校准 " + ((r.calibrated_at) ? fmtTime(r.calibrated_at) : "")
+                        : "校准：未校准";
+    cb.title = rooms.length
+      ? rooms.map(x => `${x.name}: ${x.calibrated?"已校准":"未校准"} / ${x.online?"在线":"离线"}`).join("\n")
+      : "暂无房间配置信息";
+  }catch(e){
+    if(!roomsLoaded){
+      $("roomSel").innerHTML = `<option value="主卧">主卧</option>`;
+      currentRoom = currentRoom || "主卧";
+      roomsLoaded = true;
+    }
+  }
+}
+
+/* ================= 渲染：主状态 ================= */
+function renderState(s){
+  lastState = s;
+  setOffline(false);
+  $("tsTag").textContent = fmtTime(s.ts);
+
+  const act = s.final_activity || "—";
+  const big = $("bigState");
+  big.textContent = act;
+  big.style.color = clsColor(act);
+  const block = $("statusBlock");
+  const isFall = act === "跌倒" || s.fall_state === "CONFIRMED";
+  block.style.borderColor = isFall ? "#ef4444" : (s.abstain ? "#5c6b7d" : "#263343");
+  block.style.background = isFall ? "#2a0d0f" : "#111823";
+  block.classList.toggle("abstain", !!s.abstain);
+  $("abstainTag").style.display = s.abstain ? "inline-block" : "none";
+
+  const presenceTxt = s.presence === true ? "有人" : (s.presence === false ? "无人" : "存在未知");
+  $("subPresence").innerHTML = "存在：<b>" + presenceTxt + "</b>";
+  $("subConf").innerHTML = "置信：<b>" + pct(s.conf) + "</b>";
+  $("subAgree").innerHTML = agreementText(s);
+  $("routeText").textContent = s.route || "—";
+
+  renderProbs(s);
+  renderVotes(s);
+  renderFall(s.fall_state);
+  renderSignal(s);
+}
+
+function agreementText(s){
+  s = s || {};
+  if(Array.isArray(s.votes) && s.votes.length){
+    const ok = s.votes.filter(v => v && v.class === s.final_activity).length;
+    return "一致度 <b>" + ok + "/" + s.votes.length + "</b>";
+  }
+  if(typeof s.agreement === "number" && !isNaN(s.agreement)){
+    const v = s.agreement <= 1 ? s.agreement * 100 : s.agreement;
+    return "一致度 <b>" + v.toFixed(0) + "%</b>";
+  }
+  return "一致度 <b>—</b>";
+}
+
+/* ================= 渲染：9 类概率条 ================= */
+function renderProbs(s){
+  const box = $("probsList");
+  const probs = s.probs9 || s.probs || null;
+  if(!probs || typeof probs !== "object"){
+    box.innerHTML = `<div class="hint">后端暂未返回 9 类概率（probs9），等待字段上线…</div>`;
+    return;
+  }
+  const entries = Object.keys(probs).map(k => [k, Number(probs[k]) || 0]);
+  if(!entries.length){ box.innerHTML = `<div class="hint">概率为空</div>`; return; }
+  entries.sort((a,b) => b[1] - a[1]);
+  const topName = entries[0][0];
+  box.innerHTML = entries.map(([name, p]) => {
+    const w = Math.max(0, Math.min(100, p * 100));
+    const col = clsColor(name);
+    const isTop = (name === topName && p > 0);
+    return `<div class="prob-row ${isTop?"top":"dim"}" data-cls="${name}">
+      <span class="pname" style="color:${col}">${name}</span>
+      <div class="pbar"><i style="width:${w}%;background:${col}"></i></div>
+      <span class="ppct">${(p*100).toFixed(1)}%</span>
+    </div>`;
+  }).join("");
+}
+
+/* ================= 渲染：三模型投票 ================= */
+function renderVotes(s){
+  const body = $("votesBody");
+  const votes = Array.isArray(s.votes) ? s.votes : null;
+  if(!votes || !votes.length){
+    body.innerHTML = `<tr><td colspan="4" class="hint">后端暂未返回 votes（三模型投票），等待字段上线…</td></tr>`;
+    $("votesHint").textContent = "—";
+    return;
+  }
+  $("votesHint").textContent = votes.length + " 个模型";
+  body.innerHTML = votes.map(v => {
+    const name = v.model || "模型";
+    const c = v.class || "—";
+    const conf = (typeof v.conf === "number") ? (v.conf*100).toFixed(1) + "%" : "—";
+    const agree = (c === s.final_activity);
+    return `<tr>
+      <td data-label="模型"><span class="mname">${name}</span></td>
+      <td data-label="判成" style="color:${clsColor(c)};font-weight:800">${c}</td>
+      <td data-label="置信度">${conf}</td>
+      <td data-label="一致"><span class="${agree?"agree":"differ"}">${agree?"✓ 一致":"— 分歧"}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+/* ================= 渲染：跌倒三态 ================= */
+function renderFall(fs){
+  fs = (fs || "NONE").toUpperCase();
+  const all = [["fsNone","active-none"],["fsWatch","active-watch"],["fsConfirmed","active-confirmed"]];
+  all.forEach(([id, klass]) => { const el = $(id); if(el) el.classList.remove("active-none","active-watch","active-confirmed"); });
+  const map = {NONE:["fsNone","active-none"], WATCH:["fsWatch","active-watch"], CONFIRMED:["fsConfirmed","active-confirmed"]};
+  const hit = map[fs] || map.NONE;
+  const el = $(hit[0]); if(el) el.classList.add(hit[1]);
+  $("fallTopBanner").classList.toggle("show", fs === "CONFIRMED");
+  if(fs === "CONFIRMED") beepIfNeeded();
+}
+
+/* ================= 渲染：信号 ================= */
+function renderSignal(s){
+  $("ratio").textContent = num(s.ratio, 3);
+  const amp = Number(s.amp_mean);
+  $("ampMean").textContent = isNaN(amp) ? "—" : amp.toFixed(2);
+  const w = isNaN(amp) ? 0 : Math.max(0, Math.min(100, amp / 12 * 100));
+  $("ampBar").style.width = w + "%";
+  const d = Number(s.drift);
+  $("drift").textContent = isNaN(d) ? "—" : d.toFixed(4);
+  $("drift").style.color = (!isNaN(d) && d > 0.15) ? "var(--bad)" : "var(--ok)";
+  $("driftHint").textContent = (!isNaN(d) && d > 0.15) ? "⚠ 超过阈值 0.15，建议重新校准" : "阈值 0.15";
+}
+
+/* ================= 声音（WebAudio，可关） ================= */
+function saveMute(){
+  try { localStorage.setItem("wm_muted", muted ? "1" : "0"); } catch(e) {}
+  $("muteBtn").textContent = "声音：" + (muted ? "关" : "开");
+}
+function beepIfNeeded(){
+  if(muted) return;
+  const now = Date.now();
+  if(now - lastBeepAt < 5000) return;
+  lastBeepAt = now;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    [0, 0.22, 0.44].forEach(off => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t0 + off);
+      g.gain.exponentialRampToValueAtTime(0.18, t0 + off + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.16);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t0 + off); osc.stop(t0 + off + 0.18);
+    });
+  }catch(e){ /* 浏览器未授权音频时静默失败 */ }
+}
+
+/* ================= 告警状态（可选接口） ================= */
+async function tickAlerts(){
+  try{
+    const a = await fetchJSON("/api/alerts?room=" + encodeURIComponent(currentRoom || "主卧"), 2000);
+    renderFall(a.level || "NONE");
+  }catch(e){ /* 没有该接口时以 state.fall_state 为准 */ }
+}
+
+/* ================= 轮询主状态 ================= */
+async function tickState(){
+  const room = currentRoom || "主卧";
+  try{
+    const s = await fetchJSON("/api/state?room=" + encodeURIComponent(room));
+    if(!s || typeof s !== "object") throw new Error("bad payload");
+    renderState(s);
+  }catch(e){
+    setOffline(true);
+    if(!lastState){
+      $("bigState").textContent = "离线";
+      $("bigState").style.color = "#ef4444";
+      $("subPresence").textContent = "存在：—";
+    }
+    $("tsTag").textContent = lastState ? (fmtTime(lastState.ts) + "（已过期）") : "—";
+  }
+}
+
+/* ================= 事件时间线 ================= */
+async function tickEvents(){
+  try{
+    const ev = await fetchJSON("/chain/tail?n=20", 2500);
+    const rows = Array.isArray(ev) ? ev.slice().reverse() : [];
+    $("events").innerHTML = rows.length ? rows.map(e => {
+      let payload = "";
+      try { payload = JSON.stringify(e.payload); } catch(err){ payload = String(e.payload); }
+      return `<tr><td class="mono">${fmtTime(e.ts)}</td><td>${e.kind || ""}</td><td class="mono">${payload.slice(0,140)}</td></tr>`;
+    }).join("") : `<tr><td colspan="3" class="hint">暂无事件</td></tr>`;
+  }catch(e){
+    $("events").innerHTML = `<tr><td colspan="3" class="hint">事件读取失败（服务离线）</td></tr>`;
+  }
+}
+
+/* ================= 初始化 ================= */
+function initButtons(){
+  $("muteBtn").textContent = "声音：" + (muted ? "关" : "开");
+  $("muteBtn").onclick = () => { muted = !muted; saveMute(); if(!muted) beepIfNeeded(); };
+  document.addEventListener("click", () => {
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+    }catch(e){}
+  }, {once:true});
+
+  let night = false;
+  try { night = localStorage.getItem("wm_night") === "1"; } catch(e) {}
+  document.body.classList.toggle("night", night);
+  $("nightBtn").textContent = night ? "日间" : "夜间";
+  $("nightBtn").onclick = () => {
+    night = !document.body.classList.contains("night");
+    document.body.classList.toggle("night", night);
+    $("nightBtn").textContent = night ? "日间" : "夜间";
+    try { localStorage.setItem("wm_night", night ? "1":"0"); } catch(e){}
+  };
+
+  $("exportBtn").onclick = () => {
+    window.location = "/api/export?room=" + encodeURIComponent(currentRoom || "主卧");
+  };
+}
+
+async function boot(){
+  initButtons();
+  await loadRooms();
+  await Promise.all([tickState(), tickEvents()]);
+  setInterval(tickState, 1000);
+  setInterval(tickAlerts, 2000);
+  setInterval(tickEvents, 8000);
+  setInterval(loadRooms, 30000);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) tickState(); });
+}
+boot();
+</script>
+</body>
+</html>

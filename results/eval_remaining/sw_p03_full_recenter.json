@@ -1,0 +1,55 @@
+{
+  "dataset": "p03",
+  "split": "test",
+  "tta": "recenter",
+  "common4": false,
+  "corrupt": "none",
+  "level": 0,
+  "metrics": {
+    "n_seg": 65,
+    "acc": 0.5538461538461539,
+    "macro_f1": 0.41666666666666663,
+    "ece": 0.30244976282119757,
+    "fall_f1": null,
+    "per_class_recall": {
+      "empty": 1.0,
+      "walk": 0.6,
+      "run": 0.0,
+      "sit": 0.17391304347826086
+    },
+    "confusion": [
+      [
+        20,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        12,
+        8,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        16,
+        3,
+        0,
+        4
+      ]
+    ],
+    "allowed": [
+      "empty",
+      "walk",
+      "run",
+      "sit"
+    ]
+  },
+  "tta_drift_mean": 0.8008631765842438,
+  "tta_gated_frac": 1.0
+}

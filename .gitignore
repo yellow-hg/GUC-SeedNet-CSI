@@ -1,0 +1,60 @@
+# ---- 数据与私有资产（绝不入库）----
+refs/
+private/
+.venv-gpu/
+.venv/
+
+# ---- 训练/评测产物：默认全排除，只放行推理必需的小权重 ----
+csi_firmware/tools/raw/*
+!csi_firmware/tools/raw/README-models.md
+!csi_firmware/tools/raw/amp_baseline.json
+!csi_firmware/tools/raw/seednet_final.pth
+!csi_firmware/tools/raw/seednet_final.onnx
+!csi_firmware/tools/raw/seednet_final.onnx.data
+!csi_firmware/tools/raw/fused9.pth
+!csi_firmware/tools/raw/fused9.onnx
+!csi_firmware/tools/raw/fused9.onnx.data
+!csi_firmware/tools/raw/unified_model.pth
+!csi_firmware/tools/raw/unified_model.onnx
+!csi_firmware/tools/raw/unified_model.onnx.data
+
+# ---- 构建/缓存 ----
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+node_modules/
+.dart_tool/
+.gradle/
+*.egg
+
+# ---- 日志与临时文件 ----
+*.log
+*.log.err
+*.tmp
+*.bak
+~$*
+.DS_Store
+Thumbs.db
+
+# ---- 交付归档（体积大，按 Release 分发）----
+交付包v1.1/
+交付压缩包/
+_打包临时/
+_release_stage/
+*.zip
+*.tar.gz
+
+# ---- 门禁生成物 ----
+csi_firmware/tools/raw/onnx_parity.json
+*.report.json
+
+# ---- 实验图表输出（运行时生成）----
+/figures/
+
+# ---- 门禁报告（运行时生成）----
+tools/run_all_checks_report.json

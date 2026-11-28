@@ -1,0 +1,53 @@
+{
+  "dataset": "espfi",
+  "split": "test",
+  "tta": "none",
+  "common4": true,
+  "corrupt": "none",
+  "level": 0,
+  "metrics": {
+    "n_seg": 160,
+    "acc": 0.925,
+    "macro_f1": 0.924812030075188,
+    "ece": 0.29632582943886515,
+    "fall_f1": 1.0,
+    "per_class_recall": {
+      "walk": 1.0,
+      "turn": 0.9,
+      "squat": 0.8,
+      "fall": 1.0
+    },
+    "confusion": [
+      [
+        40,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        36,
+        4,
+        0
+      ],
+      [
+        0,
+        8,
+        32,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        40
+      ]
+    ],
+    "allowed": [
+      "walk",
+      "turn",
+      "squat",
+      "fall"
+    ]
+  }
+}

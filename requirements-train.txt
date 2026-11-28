@@ -1,0 +1,32 @@
+# 守望项目 · 训练/推理环境依赖清单（requirements-train.txt）
+# 环境实测：F:\newwork\.venv-gpu（Python 3.12.6，pip 26.3，Windows x64）
+# 锁定日期：2026-11-14
+# 安装：  F:\newwork\.venv-gpu\Scripts\python.exe -m pip install -r requirements-train.txt
+# 全量快照：见 F:\newwork\requirements.lock（.venv-gpu 的 pip freeze，70 行，含全部传递依赖）
+#
+# 版本来源：除标注 ⚠ 的三项外，版本号均由 .venv-gpu 实测 pip freeze 得到，无臆造。
+# ⚠ 标记 = 该包在当前 .venv-gpu 中【未安装】，版本未核到（代码未定义/未核到），
+#          因此只写包名、不锁版本；启用相关功能前须先安装并把 == 版本号回填到本文件。
+
+# ---------- 深度学习（训练 + ONNX 导出） ----------
+torch==2.14.1+cu126
+onnx==1.23.2
+onnxruntime==1.32.0
+
+# ---------- 数值 / 视觉 ----------
+# numpy 不在原任务清单里，但所有训练脚本直接 import，且是 torch/onnxruntime 的硬依赖，故一并锁定
+numpy==2.5.4
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+opencv-python        # ⚠ 未安装（import cv2 缺失）；auto_record.py:25 / cam_csi_pairs.py:23 / instruct_gui.py:30 / monitor_all.py:30 需要
+PyWavelets           # ⚠ 未安装（import pywt 缺失）；全仓 .py 当前无 pywt 引用，仅 csi_firmware\tools\requirements.txt 声明
+
+# ---------- 服务 / 通信（seed_api、mqtt_bridge、serial_ingest） ----------
+fastapi==0.162.7
+uvicorn==0.54.0
+paho-mqtt==2.2.0
+pyserial==3.5
+
+# ---------- 公开数据集解析 ----------
+csiread              # ⚠ 未安装；convert_losnlos.py:44 使用（解析 LOS/NLOS 公开数据集）

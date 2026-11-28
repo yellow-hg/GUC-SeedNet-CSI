@@ -1,0 +1,20 @@
+{
+  "description": "守望家属端小程序",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "bigPackageSizeSupport": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "appid": "touristappid",
+  "projectname": "watchman-miniprogram",
+  "miniprogramRoot": "./",
+  "condition": {}
+}

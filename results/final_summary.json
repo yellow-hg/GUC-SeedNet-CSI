@@ -1,0 +1,197 @@
+{
+  "note": "OmniCSI final key numbers, 2026-11-23. All segment-level; splits grouped by recording segment.",
+  "in_domain_full_label": {
+    "sw": 0.716,
+    "espfi": 0.512,
+    "losnlos": 0.617,
+    "3do": 1.0,
+    "majority": {
+      "sw": 0.222,
+      "espfi": 0.143,
+      "losnlos": 0.417,
+      "3do": 0.286
+    },
+    "specialist_espfi": 0.75
+  },
+  "joint_common4": {
+    "sw": {
+      "none": 0.844,
+      "proto": 0.844,
+      "macro_f1": 0.825
+    },
+    "espfi": {
+      "none": 0.833,
+      "proto": 0.906,
+      "macro_f1": 0.833
+    },
+    "losnlos": {
+      "none": 0.769,
+      "proto": 0.769,
+      "macro_f1": 0.753
+    }
+  },
+  "lodo_common4": {
+    "sw": {
+      "none": 0.417,
+      "proto": 0.423,
+      "majority": 0.4,
+      "k10": 0.525
+    },
+    "espfi": {
+      "none": 0.439,
+      "proto": 0.461,
+      "majority": 0.25,
+      "k10": 0.653
+    },
+    "losnlos": {
+      "none": 0.427,
+      "proto": 0.392,
+      "bounded": 0.415,
+      "majority": 0.339,
+      "k10": 0.501
+    }
+  },
+  "lodo_full_label": {
+    "sw": {
+      "acc": 0.3,
+      "majority": 0.222
+    },
+    "espfi": {
+      "acc": 0.232,
+      "majority": 0.143
+    },
+    "losnlos": {
+      "acc": 0.377,
+      "majority": 0.417
+    }
+  },
+  "threshold": {
+    "joint_common4_sw": {
+      "fixed_0.5": {
+        "coverage": 1.0,
+        "risk": 0.156
+      },
+      "conformal_sup": {
+        "coverage": 0.923,
+        "acc": 0.901
+      },
+      "conformal_unsup": {
+        "coverage": 0.776,
+        "acc": 0.954
+      }
+    },
+    "joint_common4_espfi": {
+      "fixed_0.5": {
+        "coverage": 0.719,
+        "risk": 0.051
+      },
+      "conformal_sup": {
+        "coverage": 0.912,
+        "acc": 0.857
+      },
+      "conformal_unsup": {
+        "coverage": 0.784,
+        "acc": 0.909
+      }
+    },
+    "lodo_common4_espfi": {
+      "fixed_0.5": {
+        "coverage": 0.959,
+        "risk": 0.553
+      },
+      "conformal_sup": {
+        "coverage": 0.912,
+        "acc": 0.451
+      },
+      "conformal_unsup": {
+        "coverage": 0.794,
+        "acc": 0.466
+      }
+    }
+  },
+  "drift_sweep_joint_common4_sw": {
+    "gain": [
+      0.844,
+      0.844,
+      0.844,
+      0.844,
+      0.844,
+      0.822
+    ],
+    "noise": [
+      0.844,
+      0.6,
+      0.511,
+      0.467,
+      0.4,
+      0.4
+    ],
+    "roll": [
+      0.844,
+      0.867,
+      0.778,
+      0.867,
+      0.778,
+      0.711
+    ],
+    "timewarp": [
+      0.844,
+      0.844,
+      0.822,
+      0.822,
+      0.867,
+      0.8
+    ]
+  },
+  "joint_common4_3seed": {
+    "sw": [
+      84.4,
+      95.6,
+      73.3
+    ],
+    "espfi": [
+      83.3,
+      82.8,
+      73.4
+    ],
+    "losnlos": [
+      76.9,
+      73.1,
+      84.6
+    ]
+  },
+  "real_drift": {
+    "env4": 67.5,
+    "env4_recenter": 71.1,
+    "env4_4fold": [
+      73.8,
+      8.7
+    ],
+    "loso1": 87.1,
+    "loso_4fold": [
+      78.3,
+      6.2
+    ],
+    "3do_day3": 93.3,
+    "p03": 61.5,
+    "p03_proto": 63.1
+  },
+  "p03_output_space": {
+    "active": 0.6154,
+    "all10": 0.3077,
+    "p03_plus_fall": 0.3077,
+    "sit_recall": 0.087
+  },
+  "uda": {
+    "sw_tent": 0.413,
+    "sw_shot": 0.407,
+    "espfi_tent": 0.417,
+    "espfi_shot": 0.43,
+    "los_tent": 0.442
+  },
+  "onnx": {
+    "size_kb": 306.0,
+    "cpu_ms_median": 14.4,
+    "cpu_ms_p95": 18.7
+  }
+}

@@ -1,0 +1,22 @@
+# 统一换行与二进制判定
+* text=auto eol=lf
+
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+*.sh    text eol=lf
+*.service text eol=lf
+*.c     text eol=lf
+*.h     text eol=lf
+
+# 二进制（不做换行转换、不做 diff）
+*.png   binary
+*.jpg   binary
+*.webp  binary
+*.pdf   binary
+*.docx  binary
+*.xlsx  binary
+*.onnx  binary
+*.data  binary
+*.pth   binary
+*.npz   binary

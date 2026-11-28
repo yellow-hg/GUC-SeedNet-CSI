@@ -1,0 +1,722 @@
+[
+  {
+    "kind": "gain",
+    "level": 0,
+    "tta": "none",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "gain",
+    "level": 0,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.36011531949043274,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 0,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.36011531949043274,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 1,
+    "tta": "none",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "gain",
+    "level": 1,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.3715408444404602,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 1,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.3715408444404602,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 2,
+    "tta": "none",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "gain",
+    "level": 2,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": 0.3858436048030853,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 2,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": 0.3858436048030853,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 3,
+    "tta": "none",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "gain",
+    "level": 3,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": 0.40217527747154236,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 3,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": 0.40217527747154236,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 4,
+    "tta": "none",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "gain",
+    "level": 4,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": 0.42016687989234924,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 4,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": 0.42016687989234924,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 5,
+    "tta": "none",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.7984104210790007,
+    "fall_f1": 0.8780487804878049,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "gain",
+    "level": 5,
+    "tta": "proto",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.7984104210790007,
+    "fall_f1": 0.8780487804878049,
+    "drift": 0.4390070140361786,
+    "gated": 0.0
+  },
+  {
+    "kind": "gain",
+    "level": 5,
+    "tta": "bounded",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.7984104210790007,
+    "fall_f1": 0.8780487804878049,
+    "drift": 0.4390070140361786,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 0,
+    "tta": "none",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "noise",
+    "level": 0,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.36011531949043274,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 0,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.36011531949043274,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 1,
+    "tta": "none",
+    "acc": 0.6,
+    "macro_f1": 0.47111344537815125,
+    "fall_f1": 0.7058823529411765,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "noise",
+    "level": 1,
+    "tta": "proto",
+    "acc": 0.6,
+    "macro_f1": 0.46749999999999997,
+    "fall_f1": 0.72,
+    "drift": 0.6439628005027771,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 1,
+    "tta": "bounded",
+    "acc": 0.6,
+    "macro_f1": 0.46749999999999997,
+    "fall_f1": 0.72,
+    "drift": 0.6439628005027771,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 2,
+    "tta": "none",
+    "acc": 0.5111111111111111,
+    "macro_f1": 0.3273809523809524,
+    "fall_f1": 0.6428571428571429,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "noise",
+    "level": 2,
+    "tta": "proto",
+    "acc": 0.5111111111111111,
+    "macro_f1": 0.3422077922077922,
+    "fall_f1": 0.6545454545454545,
+    "drift": 0.7618311643600464,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 2,
+    "tta": "bounded",
+    "acc": 0.5111111111111111,
+    "macro_f1": 0.3422077922077922,
+    "fall_f1": 0.6545454545454545,
+    "drift": 0.7618311643600464,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 3,
+    "tta": "none",
+    "acc": 0.4666666666666667,
+    "macro_f1": 0.27754237288135597,
+    "fall_f1": 0.6101694915254238,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "noise",
+    "level": 3,
+    "tta": "proto",
+    "acc": 0.4444444444444444,
+    "macro_f1": 0.24880382775119617,
+    "fall_f1": 0.631578947368421,
+    "drift": 0.8097590804100037,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 3,
+    "tta": "bounded",
+    "acc": 0.4444444444444444,
+    "macro_f1": 0.24880382775119617,
+    "fall_f1": 0.631578947368421,
+    "drift": 0.8097590804100037,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 4,
+    "tta": "none",
+    "acc": 0.4,
+    "macro_f1": 0.14754098360655737,
+    "fall_f1": 0.5901639344262295,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "noise",
+    "level": 4,
+    "tta": "proto",
+    "acc": 0.4,
+    "macro_f1": 0.15254237288135594,
+    "fall_f1": 0.6101694915254238,
+    "drift": 0.8331552147865295,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 4,
+    "tta": "bounded",
+    "acc": 0.4,
+    "macro_f1": 0.15254237288135594,
+    "fall_f1": 0.6101694915254238,
+    "drift": 0.8331552147865295,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 5,
+    "tta": "none",
+    "acc": 0.4,
+    "macro_f1": 0.14516129032258066,
+    "fall_f1": 0.5806451612903226,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "noise",
+    "level": 5,
+    "tta": "proto",
+    "acc": 0.4,
+    "macro_f1": 0.15254237288135594,
+    "fall_f1": 0.6101694915254238,
+    "drift": 0.8495888113975525,
+    "gated": 0.0
+  },
+  {
+    "kind": "noise",
+    "level": 5,
+    "tta": "bounded",
+    "acc": 0.4,
+    "macro_f1": 0.15254237288135594,
+    "fall_f1": 0.6101694915254238,
+    "drift": 0.8495888113975525,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 0,
+    "tta": "none",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "roll",
+    "level": 0,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.36011531949043274,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 0,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.36011531949043274,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 1,
+    "tta": "none",
+    "acc": 0.8666666666666667,
+    "macro_f1": 0.8555147058823529,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "roll",
+    "level": 1,
+    "tta": "proto",
+    "acc": 0.8666666666666667,
+    "macro_f1": 0.8555147058823529,
+    "fall_f1": 0.9,
+    "drift": 0.38634681701660156,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 1,
+    "tta": "bounded",
+    "acc": 0.8666666666666667,
+    "macro_f1": 0.8555147058823529,
+    "fall_f1": 0.9,
+    "drift": 0.38634681701660156,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 2,
+    "tta": "none",
+    "acc": 0.7777777777777778,
+    "macro_f1": 0.7587121212121213,
+    "fall_f1": 0.8181818181818182,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "roll",
+    "level": 2,
+    "tta": "proto",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.8055847338935574,
+    "fall_f1": 0.8571428571428571,
+    "drift": 0.3626675009727478,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 2,
+    "tta": "bounded",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.8055847338935574,
+    "fall_f1": 0.8571428571428571,
+    "drift": 0.3626675009727478,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 3,
+    "tta": "none",
+    "acc": 0.8666666666666667,
+    "macro_f1": 0.848015873015873,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "roll",
+    "level": 3,
+    "tta": "proto",
+    "acc": 0.8666666666666667,
+    "macro_f1": 0.8491830065359477,
+    "fall_f1": 0.9,
+    "drift": 0.3573237955570221,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 3,
+    "tta": "bounded",
+    "acc": 0.8666666666666667,
+    "macro_f1": 0.8491830065359477,
+    "fall_f1": 0.9,
+    "drift": 0.3573237955570221,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 4,
+    "tta": "none",
+    "acc": 0.7777777777777778,
+    "macro_f1": 0.7437896211116024,
+    "fall_f1": 0.8095238095238095,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "roll",
+    "level": 4,
+    "tta": "proto",
+    "acc": 0.8,
+    "macro_f1": 0.7862152991277811,
+    "fall_f1": 0.8292682926829268,
+    "drift": 0.35627683997154236,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 4,
+    "tta": "bounded",
+    "acc": 0.8,
+    "macro_f1": 0.7862152991277811,
+    "fall_f1": 0.8292682926829268,
+    "drift": 0.35627683997154236,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 5,
+    "tta": "none",
+    "acc": 0.7111111111111111,
+    "macro_f1": 0.6744512797144376,
+    "fall_f1": 0.7142857142857143,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "roll",
+    "level": 5,
+    "tta": "proto",
+    "acc": 0.7111111111111111,
+    "macro_f1": 0.6744512797144376,
+    "fall_f1": 0.7142857142857143,
+    "drift": 0.3435555696487427,
+    "gated": 0.0
+  },
+  {
+    "kind": "roll",
+    "level": 5,
+    "tta": "bounded",
+    "acc": 0.7111111111111111,
+    "macro_f1": 0.6744512797144376,
+    "fall_f1": 0.7142857142857143,
+    "drift": 0.3435555696487427,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 0,
+    "tta": "none",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.825326797385621,
+    "fall_f1": 0.9,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "timewarp",
+    "level": 0,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.36011531949043274,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 0,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.8208621100261968,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.36011531949043274,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 1,
+    "tta": "none",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.812734962406015,
+    "fall_f1": 0.9473684210526315,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "timewarp",
+    "level": 1,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.812734962406015,
+    "fall_f1": 0.9473684210526315,
+    "drift": 0.3071722388267517,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 1,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.812734962406015,
+    "fall_f1": 0.9473684210526315,
+    "drift": 0.3071722388267517,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 2,
+    "tta": "none",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.7873168498168499,
+    "fall_f1": 0.9230769230769231,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "timewarp",
+    "level": 2,
+    "tta": "proto",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.7873168498168499,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.30090025067329407,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 2,
+    "tta": "bounded",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.7873168498168499,
+    "fall_f1": 0.9230769230769231,
+    "drift": 0.30090025067329407,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 3,
+    "tta": "none",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.7990479115479115,
+    "fall_f1": 0.918918918918919,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "timewarp",
+    "level": 3,
+    "tta": "proto",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.824179292929293,
+    "fall_f1": 0.9444444444444444,
+    "drift": 0.2916140556335449,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 3,
+    "tta": "bounded",
+    "acc": 0.8444444444444444,
+    "macro_f1": 0.824179292929293,
+    "fall_f1": 0.9444444444444444,
+    "drift": 0.2916140556335449,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 4,
+    "tta": "none",
+    "acc": 0.8666666666666667,
+    "macro_f1": 0.8399694337194337,
+    "fall_f1": 0.972972972972973,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "timewarp",
+    "level": 4,
+    "tta": "proto",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.7990479115479115,
+    "fall_f1": 0.918918918918919,
+    "drift": 0.2720233201980591,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 4,
+    "tta": "bounded",
+    "acc": 0.8222222222222222,
+    "macro_f1": 0.7990479115479115,
+    "fall_f1": 0.918918918918919,
+    "drift": 0.2720233201980591,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 5,
+    "tta": "none",
+    "acc": 0.8,
+    "macro_f1": 0.7806547619047618,
+    "fall_f1": 0.9142857142857143,
+    "drift": null,
+    "gated": null
+  },
+  {
+    "kind": "timewarp",
+    "level": 5,
+    "tta": "proto",
+    "acc": 0.7777777777777778,
+    "macro_f1": 0.7665355477855478,
+    "fall_f1": 0.9090909090909091,
+    "drift": 0.25534000992774963,
+    "gated": 0.0
+  },
+  {
+    "kind": "timewarp",
+    "level": 5,
+    "tta": "bounded",
+    "acc": 0.7777777777777778,
+    "macro_f1": 0.7665355477855478,
+    "fall_f1": 0.9090909090909091,
+    "drift": 0.25534000992774963,
+    "gated": 0.0
+  }
+]

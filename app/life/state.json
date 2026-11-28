@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "generated": "2026-11-28T15:39:09",
+  "tenant": "family-001",
+  "person": "示例老人",
+  "source": "synthetic",
+  "day": "2026-11-21",
+  "presence": {
+    "state": "home",
+    "label": "在家"
+  },
+  "judge": {
+    "level": 0,
+    "label": "正常",
+    "hint": "没有需要处理的事项。",
+    "emergency": false,
+    "exempt_reason": "外出",
+    "reliable": true,
+    "findings": [
+      {
+        "label": "家属已确认：外出",
+        "detail": "按确认处理，不判异常，也不计入习惯基线",
+        "level": "正常",
+        "kind": "exempt"
+      }
+    ]
+  },
+  "routine": {
+    "out_of_bed": "",
+    "to_bed": "",
+    "last_seen": "23:59",
+    "active_text": "24 小时 00 分",
+    "active_minutes": 1439.7,
+    "wakeups": 0,
+    "bedrooms": [
+      "主卧"
+    ],
+    "has_bedroom": true
+  },
+  "band": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+  "rooms": [
+    {
+      "name": "主卧",
+      "glyph": "▓",
+      "minutes": 1439.7,
+      "text": "24 小时 00 分"
+    }
+  ],
+  "data": {
+    "reliable": true,
+    "coverage_pct": 99,
+    "problems": []
+  },
+  "learning": {
+    "ready": true,
+    "progress": "已学习 20 天（门槛 14 天）",
+    "n_days": 20,
+    "min_days": 14,
+    "remaining": 0
+  },
+  "capability_note": "本系统只判断「屋里有没有人」，判断不了跌倒、昏迷或呼吸异常——人倒在地上仍然是「有人」。急症提示只覆盖两种：凌晨长时间完全无人、设备整块离线。"
+}

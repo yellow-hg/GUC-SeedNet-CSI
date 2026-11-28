@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>守望 · 今天的记录</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="守望">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="stylesheet" href="./common.css">
+<script src="./common.js"></script>
+<style>
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:18px 0 6px}
+  .head h1{font-size:26px;margin:0;font-weight:900;letter-spacing:.01em}
+  .head .date{font-size:14px;color:var(--muted);margin-top:4px}
+  .refresh{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;
+    min-height:44px;padding:0 14px;font-size:15px;font-weight:700;cursor:pointer}
+  .refresh:active{background:var(--card2)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;
+    font-weight:700;color:var(--muted)}
+  .chip b{color:var(--text)}
+  .chip.red b{color:var(--danger)}
+  .chip.green b{color:var(--ok)}
+  .filters{display:flex;gap:8px;margin:12px 0 2px}
+  .seg{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    color:var(--muted);font-size:15px;font-weight:800;cursor:pointer}
+  .seg.on{background:var(--accent);border-color:transparent;color:#04121f}
+  .empty{padding:44px 10px;text-align:center;color:var(--muted)}
+  .empty .big{font-size:46px;margin-bottom:8px;opacity:.5}
+  .loading{padding:26px 4px;color:var(--muted);text-align:center}
+  .errbar{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(100,116,139,.18);
+    color:var(--muted);font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <div>
+      <h1>今天的记录</h1>
+      <div class="date" id="todayText">—</div>
+    </div>
+    <button class="refresh" id="refreshBtn" type="button">刷新</button>
+  </header>
+
+  <div class="chips" id="chips"></div>
+  <div class="filters">
+    <button class="seg on" data-only="0" type="button">全部</button>
+    <button class="seg" data-only="1" type="button">只看告警</button>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div id="list" class="list"><div class="loading">正在读取…</div></div>
+  </div>
+
+  <div class="errbar hidden" id="errBar">暂时读不到记录，可能是网络或服务器未启动。下面显示的是最近一次成功读取的内容。</div>
+
+  <p class="foot" style="margin-top:16px">记录用于家人查看与事后核对，不做医疗判断。</p>
+</div>
+
+<nav class="nav" aria-label="主导航">
+  <a href="./index.html"><span class="ico">⌂</span>首页</a>
+  <a href="./history.html" class="active"><span class="ico">≡</span>记录</a>
+  <a href="./settings.html"><span class="ico">⚙</span>设置</a>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = W.el;
+  var listEl = $('list'), chipsEl = $('chips'), errBar = $('errBar');
+  var onlyAlert = false;
+  var cache = null;
+  var KIND = {
+    fall_alarm: { t: '跌倒告警', c: 'red', d: function (p) { return '置信 ' + W.pct(num(p.conf)) + (p.room ? ' · ' + p.room : ''); } },
+    fall_escalation: { t: '告警升级', c: 'red', d: function (p) { return '已持续 ' + Math.round(num(p.age_s) || 0) + ' 秒未确认'; } },
+    alert_ack: { t: '已确认', c: 'green', d: function (p) { return (p.operator ? p.operator + ' 确认' : '家人已确认') + (p.room ? ' · ' + p.room : ''); } },
+    service_start: { t: '设备启动', c: 'gray', d: function (p) { return p.model ? '模型 ' + p.model : '服务已就绪'; } },
+    predict: { t: '状态更新', c: 'gray', d: function (p) { return (p.activity || '—') + (p.conf !== undefined ? ' · 置信 ' + W.pct(num(p.conf)) : ''); } }
+  };
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
+
+  function dayText() {
+    var d = new Date();
+    var w = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
+    $('todayText').textContent = (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · ' + w;
+  }
+
+  function classify(ev) {
+    var k = ev.kind || '';
+    var p = ev.payload || {};
+    if (k === 'predict') {
+      // 只保留值得看的：跌倒/不确定；普通状态更新只计数
+      if (p.activity === '跌倒') return { show: true, t: '检测到疑似跌倒', c: 'red', d: '置信 ' + W.pct(num(p.conf)) };
+      if (p.abstain) return { show: true, t: '系统看不太清', c: 'amber', d: '当时未能确认动作' };
+      return { show: false, t: '状态更新', c: 'gray', d: '' };
+    }
+    if (k === 'sense') return { show: false, t: '状态更新', c: 'gray', d: '' };
+    var m = KIND[k];
+    if (!m) return { show: false, t: '系统事件', c: 'gray', d: '' };
+    return { show: true, t: m.t, c: m.c, d: m.d(p) };
+  }
+
+  function render(events) {
+    var today = W.todayStr();
+    var items = [];
+    var counts = { fall: 0, ack: 0, upd: 0 };
+    (events || []).forEach(function (ev) {
+      if (!ev || !ev.ts) return;
+      if (String(ev.ts).slice(0, 10) !== today) return;
+      var c = classify(ev);
+      if (ev.kind === 'fall_alarm' || ev.kind === 'fall_escalation' || (ev.kind === 'predict' && (ev.payload || {}).activity === '跌倒')) counts.fall++;
+      if (ev.kind === 'alert_ack') counts.ack++;
+      if (ev.kind === 'predict' || ev.kind === 'sense') counts.upd++;
+      if (c.show) items.push({ ts: ev.ts, title: c.t, cls: c.c, desc: c.d, kind: ev.kind });
+    });
+    items.sort(function (a, b) { return String(b.ts).localeCompare(String(a.ts)); });
+
+    chipsEl.innerHTML =
+      '<span class="chip red">跌倒告警 <b>' + counts.fall + '</b></span>' +
+      '<span class="chip green">已确认 <b>' + counts.ack + '</b></span>' +
+      '<span class="chip">状态更新 <b>' + counts.upd + '</b></span>';
+
+    var view = onlyAlert ? items.filter(function (x) {
+      return x.cls === 'red' || x.cls === 'amber' || x.kind === 'alert_ack';
+    }) : items;
+
+    if (!view.length) {
+      listEl.innerHTML = '<div class="empty"><div class="big">☾</div>' +
+        (onlyAlert ? '今天没有告警，一切正常' : '今天还没有需要关注的记录') +
+        '<div class="hint" style="margin-top:6px">有跌倒或异常时，会自动出现在这里</div></div>';
+      return;
+    }
+    var html = '';
+    view.forEach(function (x) {
+      var tag = x.cls === 'red' ? '<span class="tag red">告警</span>' :
+        (x.cls === 'green' ? '<span class="tag green">已处理</span>' :
+          (x.cls === 'amber' ? '<span class="tag amber">留意</span>' : ''));
+      html += '<div class="item ' + x.cls + '">' +
+        '<div class="time">' + W.hhmm(x.ts) + '</div>' +
+        '<div class="body"><div class="title">' + W.esc(x.title) + tag + '</div>' +
+        (x.desc ? '<div class="desc">' + W.esc(x.desc) + '</div>' : '') +
+        '</div></div>';
+    });
+    listEl.innerHTML = html;
+  }
+
+  function load(showLoading) {
+    if (showLoading) listEl.innerHTML = '<div class="loading">正在读取…</div>';
+    return W.getJSON('/chain/tail?n=500', 6000).then(function (events) {
+      if (!Array.isArray(events)) throw new Error('bad');
+      cache = events;
+      errBar.classList.add('hidden');
+      render(events);
+    }).catch(function () {
+      errBar.classList.remove('hidden');
+      if (cache) render(cache);
+      else listEl.innerHTML = '<div class="empty"><div class="big">⚡</div>暂时读不到记录<div class="hint" style="margin-top:6px">请确认服务器已启动、地址正确</div></div>';
+    });
+  }
+
+  document.querySelectorAll('.seg').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.seg').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      onlyAlert = b.getAttribute('data-only') === '1';
+      render(cache || []);
+    });
+  });
+  $('refreshBtn').addEventListener('click', function () { load(true); });
+
+  dayText();
+  W.registerSW();
+  load(true);
+  setInterval(function () { if (!document.hidden) load(false); }, 15000);
+})();
+</script>
+</body>
+</html>

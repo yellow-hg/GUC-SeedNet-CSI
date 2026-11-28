@@ -1,0 +1,124 @@
+[
+  {
+    "name": "P03 active (empty/walk/run/sit)",
+    "allowed": [
+      "empty",
+      "walk",
+      "run",
+      "sit"
+    ],
+    "acc": 0.6153846153846154,
+    "per_class_recall": {
+      "empty": 1.0,
+      "walk": 0.9,
+      "run": 0.0,
+      "sit": 0.087
+    },
+    "pred_dist": {
+      "empty": 38,
+      "walk": 23,
+      "run": 2,
+      "sit": 2
+    }
+  },
+  {
+    "name": "3-class (drop sit)",
+    "allowed": [
+      "empty",
+      "walk",
+      "run"
+    ],
+    "acc": 0.5846153846153846,
+    "per_class_recall": {
+      "empty": 1.0,
+      "walk": 0.9,
+      "run": 0.0
+    },
+    "pred_dist": {
+      "empty": 38,
+      "walk": 25,
+      "run": 2
+    }
+  },
+  {
+    "name": "2-class (empty/walk)",
+    "allowed": [
+      "empty",
+      "walk"
+    ],
+    "acc": 0.6153846153846154,
+    "per_class_recall": {
+      "empty": 1.0,
+      "walk": 1.0
+    },
+    "pred_dist": {
+      "empty": 38,
+      "walk": 27
+    }
+  },
+  {
+    "name": "all 10 ontology classes",
+    "allowed": [
+      "empty",
+      "walk",
+      "run",
+      "turn",
+      "jump",
+      "wave",
+      "squat",
+      "fall",
+      "sit",
+      "lie"
+    ],
+    "acc": 0.3076923076923077,
+    "per_class_recall": {
+      "empty": 1.0,
+      "walk": 0.0,
+      "run": 0.0,
+      "turn": null,
+      "jump": null,
+      "wave": null,
+      "squat": null,
+      "fall": null,
+      "sit": 0.0,
+      "lie": null
+    },
+    "pred_dist": {
+      "empty": 29,
+      "walk": 0,
+      "run": 0,
+      "turn": 0,
+      "jump": 0,
+      "wave": 9,
+      "squat": 0,
+      "fall": 27,
+      "sit": 0,
+      "lie": 0
+    }
+  },
+  {
+    "name": "P03 + fall (fall attractor)",
+    "allowed": [
+      "empty",
+      "walk",
+      "run",
+      "fall",
+      "sit"
+    ],
+    "acc": 0.3076923076923077,
+    "per_class_recall": {
+      "empty": 1.0,
+      "walk": 0.0,
+      "run": 0.0,
+      "fall": null,
+      "sit": 0.0
+    },
+    "pred_dist": {
+      "empty": 34,
+      "walk": 0,
+      "run": 0,
+      "fall": 31,
+      "sit": 0
+    }
+  }
+]

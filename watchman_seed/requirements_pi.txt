@@ -1,0 +1,6 @@
+# 树莓派端依赖（64 位 Raspberry Pi OS，Python ≥3.9）
+# 安装：pip3 install -r requirements_pi.txt
+onnxruntime>=1.16
+numpy
+pyserial
+paho-mqtt

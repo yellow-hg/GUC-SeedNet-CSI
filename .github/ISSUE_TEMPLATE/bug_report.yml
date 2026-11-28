@@ -1,0 +1,62 @@
+name: Bug 报告
+description: 报告可复现的错误（崩溃、结果异常、文档错误）
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请确认：
+        1. 已读 `docs/FAQ.md`；
+        2. **不要**粘贴受试者数据、人脸资产或含可识别信息的串口转储；
+        3. 涉及隐私/安全的问题请走 `SECURITY.md` 的私下渠道。
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / 提交
+      description: 输出 `git rev-parse --short HEAD` 与 `VERSION`
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响范围
+      options:
+        - 固件 (csi_rx / csi_tx)
+        - 采集与预处理 (csi_firmware/tools)
+        - 模型与训练
+        - 产品栈 (watchman_seed)
+        - 部署 (deploy/raspi, deploy/pc)
+        - 客户端 (app/)
+        - 文档 / 数字口径
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 实际发生了什么；期望是什么
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 命令、输入、环境（OS / Python / 是否有 GPU / 是否接板子）
+      placeholder: |
+        1. python watchman_seed/pi_infer.py --source demo
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 报错（脱敏）
+      description: 请删除个人数据与绝对路径中的用户名
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自检
+      options:
+        - label: 已确认这不是"未校准就部署到新房间"导致的预期行为（见 README「诚实的边界」）
+        - label: 日志中不含受试者数据或可识别信息

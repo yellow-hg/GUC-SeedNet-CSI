@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题 / 隐私泄漏
+    url: https://github.com/yellow-hg/GUC-SeedNet-CSI/blob/main/SECURITY.md
+    about: 请勿公开提交，按 SECURITY.md 私下联系维护者
+  - name: 常见问题
+    url: https://github.com/yellow-hg/GUC-SeedNet-CSI/blob/main/docs/FAQ.md
+    about: 环境、硬件、跨域失效、为什么没有数据集等问题先看这里

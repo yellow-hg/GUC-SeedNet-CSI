@@ -1,0 +1,29 @@
+[Unit]
+Description=Watchman CSI serial inference (auto: torch Ensemble3 or ONNX)
+Documentation=file://@APP_DIR@/README-pi5.md
+After=watchman-api.service
+Wants=watchman-api.service
+
+[Service]
+Type=simple
+User=watchman
+Group=watchman
+# 串口权限：安装脚本会把 watchman 加入 dialout 组
+SupplementaryGroups=dialout
+WorkingDirectory=@APP_DIR@/csi_firmware/tools
+EnvironmentFile=@APP_DIR@/watchman.env
+Environment=OMP_NUM_THREADS=4
+Environment=PYTHONUNBUFFERED=1
+# 默认沿用 A 路径（seednet_final.onnx + super 头，PC 实测 88.3%）。
+# 可回退/切换说明：fused9.onnx 为蒸馏单模型（74.5%，低于 A 头，暂不建议默认启用）。
+# 切换需 onnx_infer 支持 --no-head（当前版本无此开关），届时改为：
+# ExecStart=@APP_DIR@/venv/bin/python serial_live.py --onnx @APP_DIR@/csi_firmware/tools/raw/fused9.onnx (不带 --head)
+ExecStart=@APP_DIR@/venv/bin/python serial_live.py --backend auto --port @SERIAL_PORT@ --stride 3 --onnx @APP_DIR@/csi_firmware/tools/raw/seednet_final.onnx --head @APP_DIR@/csi_firmware/tools/raw/onsite_head_super.npz --baseline @APP_DIR@/csi_firmware/tools/raw/amp_baseline_onsite.json
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

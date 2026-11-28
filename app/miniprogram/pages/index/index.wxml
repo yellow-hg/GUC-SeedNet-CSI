@@ -1,0 +1,58 @@
+<view class="page">
+
+  <view wx:if="{{offline}}" class="offline-bar">
+    设备离线
+    <text class="offline-sub">上次更新 {{agoText}} · 正在自动重试，无需操作</text>
+  </view>
+
+  <view class="topbar">
+    <text class="elder">{{elder}}</text>
+    <text class="room">{{room}}</text>
+    <view class="spacer"></view>
+    <view class="dot" style="background:{{status.color}}"></view>
+  </view>
+
+  <view class="hero {{status.cls}} {{offline ? 'offline-dim' : ''}}">
+    <text class="now">{{nowText}}</text>
+    <text class="big">{{offline ? '设备离线' : status.big}}</text>
+    <text class="sub">
+      置信 <text class="sub-b">{{confText}}</text> · 一致度 <text class="sub-b">{{agreeText}}</text> · <text class="sub-b">{{agoText}}</text>
+    </text>
+    <text class="badge {{status.cls === 'hero-danger' ? 'badge-danger' : (status.cls === 'hero-warn' ? 'badge-warn' : 'badge-ok')}}">
+      {{offline ? '设备离线' : status.badge}}
+    </text>
+  </view>
+
+  <view class="card" wx:if="{{!offline}}">
+    <view class="card-title">可能的状态</view>
+    <view wx:for="{{probsShown}}" wx:key="name" class="bar-row">
+      <text class="bar-name">{{item.name}}</text>
+      <view class="bar-track">
+        <view class="bar-fill {{item.isFall ? 'fill-fall' : ''}}" style="width:{{item.pct}}%"></view>
+      </view>
+      <text class="bar-val">{{item.pctText}}</text>
+    </view>
+    <view wx:if="{{probs.length > 3}}" class="more" bindtap="toggleMore">
+      {{expanded ? '收起' : '展开全部 9 类'}}
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{!offline && votes.length}}">
+    <view class="card-title">三个模型怎么看</view>
+    <view wx:for="{{votes}}" wx:key="key" class="vote">
+      <text class="vote-model">{{item.model}}</text>
+      <text class="vote-class">{{item.cls}} {{item.pct}}</text>
+    </view>
+  </view>
+
+  <view class="actions">
+    <view class="btn" bindtap="callHelper" hover-class="btn-hover">联系护工</view>
+    <view class="btn" bindtap="goHistory" hover-class="btn-hover">查看详情</view>
+    <view class="btn {{isFall ? 'btn-danger' : 'btn-primary'}}" bindtap="ack" hover-class="btn-hover">我知道了</view>
+  </view>
+
+  <view style="text-align:center;color:#93a4c3;font-size:22rpx;margin-top:10rpx;">
+    守望 · 不装摄像头、不戴设备 · 辅助提醒，不替代人工照护
+  </view>
+
+</view>

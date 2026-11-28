@@ -1,0 +1,33 @@
+/* 记录页补充样式 */
+.chip {
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: #111c33;
+  border: 1rpx solid #223354;
+  color: #93a4c3;
+  font-size: 24rpx;
+  font-weight: 700;
+  margin-right: 14rpx;
+}
+.chip-red { color: #fca5a5; }
+.chip-green { color: #86efac; }
+
+.seg {
+  flex: 1;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  border-radius: 18rpx;
+  border: 1rpx solid #223354;
+  background: #111c33;
+  color: #93a4c3;
+  font-size: 28rpx;
+  font-weight: 800;
+  margin-right: 14rpx;
+}
+.seg:last-child { margin-right: 0; }
+.seg-on {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #04121f;
+}

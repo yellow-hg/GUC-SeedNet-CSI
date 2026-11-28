@@ -1,0 +1,7 @@
+/* 首页补充样式（公共样式在 app.wxss） */
+.hero .big {
+  min-height: 132rpx;
+}
+.btn-hover {
+  opacity: 0.85;
+}

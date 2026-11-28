@@ -1,0 +1,79 @@
+<view class="page">
+
+  <view class="topbar" style="align-items:flex-end;">
+    <view>
+      <text class="elder" style="font-size:44rpx;">设置</text>
+      <text style="display:block;color:#93a4c3;font-size:26rpx;margin-top:4rpx;">把这里调好，家人手机上就能一直看到状态。</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">家人信息</view>
+    <view class="field">
+      <text class="label">老人称呼</text>
+      <input class="input" value="{{elder}}" maxlength="12" placeholder="例如：爷爷" bindinput="onElder" />
+    </view>
+    <view class="field">
+      <text class="label">房间</text>
+      <input class="input" value="{{room}}" maxlength="12" placeholder="例如：主卧" bindinput="onRoom" />
+    </view>
+    <view class="field" style="margin-bottom:0;">
+      <text class="label">护工电话（点「联系护工」时拨打）</text>
+      <input class="input" type="number" value="{{phone}}" maxlength="20" placeholder="例如：13800138000" bindinput="onPhone" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">连接</view>
+    <view class="field">
+      <text class="label">服务器地址</text>
+      <input class="input" value="{{api}}" placeholder="http://192.168.4.1:8321" bindinput="onApi" />
+      <text class="hint">树莓派默认热点地址 192.168.4.1；如果树莓派和手机在同一 Wi-Fi，请填树莓派的局域网 IP。正式发布必须用 HTTPS + 已备案域名（详见 README）。</text>
+    </view>
+    <view style="display:flex;">
+      <view class="btn btn-primary" style="flex:1;margin-right:16rpx;" bindtap="test">{{testing ? '正在连接…' : '测试连接'}}</view>
+      <view class="btn" style="flex:1;margin:0;" bindtap="copyHint">复制地址</view>
+    </view>
+    <view wx:if="{{testText}}" class="test-result {{testClass}}">{{testText}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">提醒</view>
+    <view class="switch-row">
+      <view>
+        <text style="display:block;font-weight:800;">告警声音</text>
+        <text class="hint" style="margin-top:4rpx;">跌倒告警时播放提示音并震动</text>
+      </view>
+      <switch checked="{{sound}}" color="#38bdf8" bindchange="onSound" />
+    </view>
+    <view class="field" style="margin-bottom:0;">
+      <text class="label">刷新间隔</text>
+      <picker mode="selector" range="{{intervalLabels}}" value="{{intervalIndex}}" bindchange="onInterval">
+        <view class="input" style="line-height:96rpx;">{{intervalLabels[intervalIndex]}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <view style="display:flex;">
+    <view class="btn btn-primary" style="flex:2;margin-right:16rpx;" bindtap="save">保存设置</view>
+    <view class="btn" style="flex:1;margin:0;" bindtap="reset">恢复默认</view>
+  </view>
+
+  <view class="card" style="margin-top:8rpx;">
+    <view class="card-title">真机调试须知（必读）</view>
+    <view class="hint" style="color:#e8eefc;font-size:26rpx;">
+      1. 开发者工具：详情 → 本地设置 → 勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」，否则请求会被拦截。
+    </view>
+    <view class="hint" style="color:#e8eefc;font-size:26rpx;">
+      2. 正式发布：必须 HTTPS + 已备案域名，并在微信公众平台「开发管理 → 开发设置 → 服务器域名」登记 request 合法域名。
+    </view>
+    <view class="hint" style="color:#e8eefc;font-size:26rpx;">
+      3. 树莓派方案：调试直连 HTTP ／ Caddy 自签证书（仅开发）／ 反向代理到已备案域名（商用）。
+    </view>
+  </view>
+
+  <view style="text-align:center;color:#93a4c3;font-size:22rpx;margin-top:10rpx;">
+    守望 · 家属端小程序 v1.0.0
+  </view>
+
+</view>

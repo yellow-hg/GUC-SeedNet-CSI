@@ -1,0 +1,21 @@
+[Unit]
+Description=Watchman PWA static server (port 8080)
+Documentation=file://@APP_DIR@/README-pi5.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=watchman
+Group=watchman
+WorkingDirectory=@APP_DIR@/app
+EnvironmentFile=@APP_DIR@/watchman.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=@APP_DIR@/venv/bin/python -m http.server 8080 -d @APP_DIR@/app
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

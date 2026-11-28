@@ -1,0 +1,23 @@
+[Unit]
+Description=Watchman watchdog (checks /api/state freshness every 30s)
+Documentation=file://@APP_DIR@/README-pi.md
+After=watchman-api.service watchman-serial.service
+Wants=watchman-api.service watchman-serial.service
+
+[Service]
+Type=simple
+# 需要 systemctl restart 权限，故以 root 运行；脚本本身只做探活与重启
+User=root
+EnvironmentFile=@APP_DIR@/watchman.env
+Environment=WATCHMAN_API=http://127.0.0.1:8321
+Environment=WATCHMAN_INTERVAL=30
+Environment=WATCHMAN_MAX_AGE=60
+Environment=WATCHMAN_MAX_FAILS=3
+ExecStart=@APP_DIR@/watchdog.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

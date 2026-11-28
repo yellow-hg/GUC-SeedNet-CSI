@@ -1,0 +1,22 @@
+{
+  "mode": "p03",
+  "target": "sw",
+  "env": 4,
+  "subject": 1,
+  "day": 2,
+  "datasets": "sw,espfi,losnlos,3do",
+  "epochs": 20,
+  "steps": 100,
+  "per_ds": 64,
+  "width": 24,
+  "channels": 4,
+  "lr": 0.002,
+  "wd": 0.0001,
+  "seed": 0,
+  "w_sup": 0.0,
+  "w_dann": 0.0,
+  "dann": 0,
+  "val_every": 10,
+  "common4": false,
+  "out": "results\\sw_p03"
+}

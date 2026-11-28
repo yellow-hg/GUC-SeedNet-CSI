@@ -1,0 +1,4 @@
+﻿# 开发/测试依赖（不是运行时依赖）
+# pytest + httpx(FastAPI TestClient)
+pytest>=9.0
+httpx>=0.28
